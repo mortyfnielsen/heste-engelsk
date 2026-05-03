@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1D9E75">
+<meta name="apple-mobile-web-app-title" content="Heste-engelsk">
+<title>🐴 Hestens engelske ord</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐴</text></svg>">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #faf9f5;
+    color: #2c2c2a;
+    line-height: 1.5;
+    overscroll-behavior: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body { padding: 12px; padding-bottom: 24px; }
+  .container { max-width: 520px; margin: 0 auto; }
+  h1, h2, h3 { font-weight: 500; margin-top: 0; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 15px; }
+  button {
+    font-family: inherit;
+    background: #ffffff;
+    color: #2c2c2a;
+    border: 0.5px solid rgba(0,0,0,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+    font-weight: 500;
+    min-height: 44px;
+  }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+  input[type="text"] {
+    font-family: inherit;
+    background: #ffffff;
+    color: #2c2c2a;
+    border: 0.5px solid rgba(0,0,0,0.25);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 16px;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: #185FA5;
+    box-shadow: 0 0 0 3px #E6F1FB;
+  }
+  .card {
+    background: #ffffff;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .stat-pill {
+    background: #f0eee6;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .chapter-btn {
+    border-radius: 14px;
+    padding: 14px 16px;
+    width: 240px;
+    text-align: left;
+    font-family: inherit;
+  }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  .pop { animation: pop 0.3s ease; }
+  .sr-only { position: absolute; left: -9999px; }
+  /* Better tap targets on mobile */
+  @media (max-width: 480px) {
+    body { padding: 8px; }
+    .chapter-btn { width: 100%; max-width: 280px; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+// ============ DATA ============
+const wordBank = {
+  easy: [
+    { da: "Hest", en: "horse", emoji: "🐴" },
+    { da: "Føl", en: "foal", emoji: "🐎" },
+    { da: "Pony", en: "pony", emoji: "🐴" },
+    { da: "Sadel", en: "saddle", emoji: "🏇" },
+    { da: "Hov", en: "hoof", emoji: "🐾" },
+    { da: "Hale", en: "tail", emoji: "🐴" },
+    { da: "Man", en: "mane", emoji: "🦁" },
+    { da: "Stald", en: "stable", emoji: "🏚️" },
+    { da: "Hø", en: "hay", emoji: "🌾" },
+    { da: "Gulerod", en: "carrot", emoji: "🥕" },
+    { da: "Æble", en: "apple", emoji: "🍎" },
+    { da: "Børste", en: "brush", emoji: "🖌️" },
+    { da: "Spand", en: "bucket", emoji: "🪣" },
+    { da: "Mark", en: "field", emoji: "🌳" },
+    { da: "Hjelm", en: "helmet", emoji: "⛑️" },
+    { da: "Støvle", en: "boot", emoji: "🥾" },
+    { da: "Vand", en: "water", emoji: "💧" },
+    { da: "Mad", en: "food", emoji: "🥣" },
+    { da: "Pige", en: "girl", emoji: "👧" },
+    { da: "Dreng", en: "boy", emoji: "👦" },
+    { da: "Bonde", en: "farmer", emoji: "👨‍🌾" },
+    { da: "Gård", en: "farm", emoji: "🏡" },
+    { da: "Port", en: "gate", emoji: "🚪" },
+    { da: "Hegn", en: "fence", emoji: "🚧" },
+    { da: "Sol", en: "sun", emoji: "☀️" },
+    { da: "Regn", en: "rain", emoji: "🌧️" },
+    { da: "Brun", en: "brown", emoji: "🟫" },
+    { da: "Hvid", en: "white", emoji: "⬜" },
+    { da: "Sort", en: "black", emoji: "⬛" },
+    { da: "Stor", en: "big", emoji: "📏" },
+    { da: "Lille", en: "small", emoji: "🤏" },
+    { da: "Hurtig", en: "fast", emoji: "💨" }
+  ],
+  medium: [
+    { da: "Hingst", en: "stallion", emoji: "🐎" },
+    { da: "Hoppe", en: "mare", emoji: "🐴" },
+    { da: "Vallak", en: "gelding", emoji: "🐴" },
+    { da: "Tøjle", en: "rein", emoji: "🪢" },
+    { da: "Bidsel", en: "bridle", emoji: "🐴" },
+    { da: "Stigbøjle", en: "stirrup", emoji: "🥾" },
+    { da: "Ridebane", en: "arena", emoji: "🏟️" },
+    { da: "Springning", en: "jumping", emoji: "🤸" },
+    { da: "Galop", en: "gallop", emoji: "🏇" },
+    { da: "Trav", en: "trot", emoji: "🐴" },
+    { da: "Skridt", en: "walk", emoji: "🚶" },
+    { da: "Pels", en: "coat", emoji: "🧥" },
+    { da: "Strigling", en: "grooming", emoji: "🧴" },
+    { da: "Boks", en: "stall", emoji: "🚪" },
+    { da: "Folde", en: "paddock", emoji: "🌿" },
+    { da: "Rytter", en: "rider", emoji: "🤠" },
+    { da: "Ridelærer", en: "instructor", emoji: "👩‍🏫" },
+    { da: "Konkurrence", en: "competition", emoji: "🏅" },
+    { da: "Roset", en: "rosette", emoji: "🎖️" },
+    { da: "Træning", en: "training", emoji: "💪" },
+    { da: "Tæppe", en: "blanket", emoji: "🟪" },
+    { da: "Halsbånd", en: "halter", emoji: "🪢" },
+    { da: "Udstyr", en: "equipment", emoji: "🎒" },
+    { da: "Handske", en: "glove", emoji: "🧤" },
+    { da: "Pisk", en: "whip", emoji: "🥢" },
+    { da: "Spore", en: "spur", emoji: "⭐" },
+    { da: "Trailer", en: "trailer", emoji: "🚚" },
+    { da: "Skov", en: "forest", emoji: "🌲" },
+    { da: "Sti", en: "trail", emoji: "🛤️" },
+    { da: "Bakke", en: "hill", emoji: "⛰️" },
+    { da: "Strand", en: "beach", emoji: "🏖️" },
+    { da: "Smuk", en: "beautiful", emoji: "✨" }
+  ],
+  hard: [
+    { da: "Pandelok", en: "forelock", emoji: "💇" },
+    { da: "Manke", en: "withers", emoji: "📏" },
+    { da: "Kode", en: "fetlock", emoji: "🦵" },
+    { da: "Hovjern", en: "horseshoe", emoji: "🧲" },
+    { da: "Beslagsmed", en: "farrier", emoji: "🔨" },
+    { da: "Dyrlæge", en: "veterinarian", emoji: "💉" },
+    { da: "Dressur", en: "dressage", emoji: "🎭" },
+    { da: "Forhindring", en: "obstacle", emoji: "🚧" },
+    { da: "Galopperende", en: "cantering", emoji: "💨" },
+    { da: "Tøjle op", en: "rein in", emoji: "✋" },
+    { da: "Gjord", en: "girth", emoji: "🎀" },
+    { da: "Saddelrum", en: "tack room", emoji: "🚪" },
+    { da: "Fuks", en: "chestnut", emoji: "🌰" },
+    { da: "Brun", en: "bay", emoji: "🟫" },
+    { da: "Skimmel", en: "grey", emoji: "⚪" },
+    { da: "Kobbel", en: "lead rope", emoji: "🪢" },
+    { da: "Pony-klub", en: "pony club", emoji: "🏆" },
+    { da: "Travløb", en: "harness racing", emoji: "🏁" },
+    { da: "Væddeløb", en: "horse race", emoji: "🏇" },
+    { da: "Stutteri", en: "stud farm", emoji: "🏘️" },
+    { da: "Avler", en: "breeder", emoji: "👨‍🌾" },
+    { da: "Race", en: "breed", emoji: "📋" },
+    { da: "Underlag", en: "saddle pad", emoji: "🟦" },
+    { da: "Ør", en: "ear", emoji: "👂" },
+    { da: "Næse", en: "nostril", emoji: "👃" },
+    { da: "Ben", en: "leg", emoji: "🦵" },
+    { da: "Hov-overtræk", en: "hoof boot", emoji: "👢" },
+    { da: "Tøm", en: "longe rein", emoji: "🪢" },
+    { da: "Skridtgang", en: "footing", emoji: "👣" },
+    { da: "Foderautomat", en: "feeder", emoji: "🥣" },
+    { da: "Halsmuskel", en: "crest", emoji: "💪" }
+  ]
+};
+
+const sentences = {
+  easy: [
+    { da: "Hesten er brun", en: "the horse is brown", words: ["the", "horse", "is", "brown"] },
+    { da: "Jeg elsker min pony", en: "i love my pony", words: ["i", "love", "my", "pony"] },
+    { da: "Føllet er lille", en: "the foal is small", words: ["the", "foal", "is", "small"] },
+    { da: "Hesten spiser hø", en: "the horse eats hay", words: ["the", "horse", "eats", "hay"] },
+    { da: "Pigen rider hurtigt", en: "the girl rides fast", words: ["the", "girl", "rides", "fast"] },
+    { da: "Min hest er stor", en: "my horse is big", words: ["my", "horse", "is", "big"] },
+    { da: "Ponyen drikker vand", en: "the pony drinks water", words: ["the", "pony", "drinks", "water"] },
+    { da: "Jeg har en sadel", en: "i have a saddle", words: ["i", "have", "a", "saddle"] },
+    { da: "Hesten kan lide æbler", en: "the horse likes apples", words: ["the", "horse", "likes", "apples"] },
+    { da: "Bonden har en gård", en: "the farmer has a farm", words: ["the", "farmer", "has", "a", "farm"] }
+  ],
+  medium: [
+    { da: "Rytteren springer over forhindringen", en: "the rider jumps over the obstacle", words: ["the", "rider", "jumps", "over", "the", "obstacle"] },
+    { da: "Hoppen står i folden", en: "the mare stands in the paddock", words: ["the", "mare", "stands", "in", "the", "paddock"] },
+    { da: "Vi rider på stien", en: "we ride on the trail", words: ["we", "ride", "on", "the", "trail"] },
+    { da: "Hesten galopperer i marken", en: "the horse gallops in the field", words: ["the", "horse", "gallops", "in", "the", "field"] },
+    { da: "Jeg skal stryge min pony", en: "i need to groom my pony", words: ["i", "need", "to", "groom", "my", "pony"] },
+    { da: "Hingsten er meget smuk", en: "the stallion is very beautiful", words: ["the", "stallion", "is", "very", "beautiful"] },
+    { da: "Hun rider hver dag", en: "she rides every day", words: ["she", "rides", "every", "day"] },
+    { da: "Min ridelærer er sød", en: "my instructor is kind", words: ["my", "instructor", "is", "kind"] },
+    { da: "Ponyen vandt en roset", en: "the pony won a rosette", words: ["the", "pony", "won", "a", "rosette"] },
+    { da: "Vi træner i ridebanen", en: "we train in the arena", words: ["we", "train", "in", "the", "arena"] }
+  ],
+  hard: [
+    { da: "Beslagsmeden skifter hovjernene", en: "the farrier changes the horseshoes", words: ["the", "farrier", "changes", "the", "horseshoes"] },
+    { da: "Dyrlægen besøger stalden i morgen", en: "the veterinarian visits the stable tomorrow", words: ["the", "veterinarian", "visits", "the", "stable", "tomorrow"] },
+    { da: "Hesten har en lang manke", en: "the horse has a long mane", words: ["the", "horse", "has", "a", "long", "mane"] },
+    { da: "Avleren ejer et stutteri", en: "the breeder owns a stud farm", words: ["the", "breeder", "owns", "a", "stud", "farm"] },
+    { da: "Vi konkurrerer i dressur", en: "we compete in dressage", words: ["we", "compete", "in", "dressage"] },
+    { da: "Fuksen galopperer over bakken", en: "the chestnut canters over the hill", words: ["the", "chestnut", "canters", "over", "the", "hill"] },
+    { da: "Skimlen er en smuk hoppe", en: "the grey is a beautiful mare", words: ["the", "grey", "is", "a", "beautiful", "mare"] },
+    { da: "Rytteren strammer gjorden", en: "the rider tightens the girth", words: ["the", "rider", "tightens", "the", "girth"] },
+    { da: "Vallaken er rolig og venlig", en: "the gelding is calm and friendly", words: ["the", "gelding", "is", "calm", "and", "friendly"] },
+    { da: "Saddelrummet er fuldt af udstyr", en: "the tack room is full of equipment", words: ["the", "tack", "room", "is", "full", "of", "equipment"] }
+  ]
+};
+
+const chapters = [
+  { id: 1, name: "Hesten og dens venner", level: 'easy', icon: '🐴', color: '#9FE1CB', dark: '#04342C' },
+  { id: 2, name: "På gården", level: 'easy', icon: '🏡', color: '#9FE1CB', dark: '#04342C' },
+  { id: 3, name: "Farver og former", level: 'easy', icon: '🎨', color: '#9FE1CB', dark: '#04342C' },
+  { id: 4, name: "Ridning og udstyr", level: 'medium', icon: '🏇', color: '#FAC775', dark: '#633806' },
+  { id: 5, name: "Gangarter", level: 'medium', icon: '💨', color: '#FAC775', dark: '#633806' },
+  { id: 6, name: "I ridebanen", level: 'medium', icon: '🏟️', color: '#FAC775', dark: '#633806' },
+  { id: 7, name: "Anatomi og pleje", level: 'hard', icon: '🦴', color: '#F0997B', dark: '#4A1B0C' },
+  { id: 8, name: "Konkurrencer", level: 'hard', icon: '🏆', color: '#F0997B', dark: '#4A1B0C' },
+  { id: 9, name: "Hesteeksperten", level: 'hard', icon: '🌟', color: '#F0997B', dark: '#4A1B0C' }
+];
+
+// ============ STATE ============
+let progress = { totalXp: 0, dayStreak: 0, lastPlayed: null, completed: [], chapterStars: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem('horseProgress') || 'null');
+  if (saved) progress = { ...progress, ...saved };
+} catch (e) {}
+
+function saveProgress() {
+  try { localStorage.setItem('horseProgress', JSON.stringify(progress)); } catch (e) {}
+}
+
+function updateDayStreak() {
+  const today = new Date().toDateString();
+  if (progress.lastPlayed !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (progress.lastPlayed === yesterday) {
+      progress.dayStreak += 1;
+    } else if (progress.lastPlayed !== null) {
+      progress.dayStreak = 1;
+    } else {
+      progress.dayStreak = 1;
+    }
+    progress.lastPlayed = today;
+    saveProgress();
+  }
+}
+
+let activeChapter = null;
+let exercises = [];
+let currentExercise = 0;
+let xp = 0;
+let hearts = 5;
+let streak = 0;
+let wrongWords = [];
+let correctCount = 0;
+let totalAnswered = 0;
+let answered = false;
+let currentExerciseData = null;
+
+// ============ HELPERS ============
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function isUnlocked(chapter) {
+  if (chapter.id === 1) return true;
+  return progress.completed.includes(chapter.id - 1);
+}
+
+let voicesReady = false;
+function loadVoices() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    voicesReady = true;
+  }
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+function speak(word) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = 'en-GB';
+    utter.rate = 0.85;
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.startsWith('en-GB')) || voices.find(v => v.lang.startsWith('en'));
+    if (enVoice) utter.voice = enVoice;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// ============ HOME / MAP ============
+function renderHome() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="card" style="margin-bottom: 12px;">
+      <div style="margin-bottom: 14px;">
+        <h1 style="margin: 0 0 4px;">🐴 Hestens engelske ord</h1>
+        <p style="margin: 0; color: #5f5e5a; font-size: 13px;">Lær engelsk om heste i 9 kapitler</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;">
+        <div style="background: #FAEEDA; border-radius: 10px; padding: 10px; text-align: center;">
+          <div style="font-size: 11px; color: #854F0B;">Total XP</div>
+          <div style="font-size: 18px; font-weight: 500; color: #633806;">${progress.totalXp}</div>
+        </div>
+        <div style="background: #FCEBEB; border-radius: 10px; padding: 10px; text-align: center;">
+          <div style="font-size: 11px; color: #A32D2D;">Streak</div>
+          <div style="font-size: 18px; font-weight: 500; color: #501313;">🔥 ${progress.dayStreak}</div>
+        </div>
+        <div style="background: #E1F5EE; border-radius: 10px; padding: 10px; text-align: center;">
+          <div style="font-size: 11px; color: #0F6E56;">Kapitler</div>
+          <div style="font-size: 18px; font-weight: 500; color: #04342C;">${progress.completed.length}/9</div>
+        </div>
+      </div>
+      <button onclick="confirmReset()" style="font-size: 11px; padding: 4px 8px; opacity: 0.5; min-height: 0;">Nulstil fremskridt</button>
+    </div>
+    <div id="chapter-map"></div>
+  `;
+  const map = document.getElementById('chapter-map');
+  chapters.forEach((ch, idx) => {
+    const unlocked = isUnlocked(ch);
+    const completed = progress.completed.includes(ch.id);
+    const stars = progress.chapterStars[ch.id] || 0;
+    const isMobile = window.innerWidth < 480;
+    const offset = isMobile ? '0' : (idx % 2 === 0 ? '0' : '40px');
+    const starDisplay = stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : (completed ? '✓' : '');
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = `display: flex; justify-content: center; margin: 8px 0; transform: translateX(${offset});`;
+
+    const card = document.createElement('button');
+    card.disabled = !unlocked;
+    card.className = 'chapter-btn';
+    card.style.cssText = `
+      background: ${unlocked ? ch.color : '#D3D1C7'};
+      border: 0.5px solid ${unlocked ? ch.dark : '#B4B2A9'};
+      cursor: ${unlocked ? 'pointer' : 'not-allowed'};
+      opacity: ${unlocked ? '1' : '0.55'};
+      box-shadow: ${unlocked ? '0 3px 0 ' + ch.dark : 'none'};
+    `;
+    card.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="font-size: 30px;">${unlocked ? ch.icon : '🔒'}</div>
+        <div style="flex: 1;">
+          <div style="font-size: 10px; font-weight: 500; color: ${ch.dark}; opacity: 0.8;">KAP. ${ch.id} · ${ch.level === 'easy' ? 'Begynder' : ch.level === 'medium' ? 'Mellem' : 'Ekspert'}</div>
+          <div style="font-size: 14px; font-weight: 500; color: ${ch.dark};">${ch.name}</div>
+          <div style="font-size: 13px; color: ${ch.dark}; opacity: 0.85; margin-top: 2px;">${starDisplay}</div>
+        </div>
+      </div>
+    `;
+    if (unlocked) card.onclick = () => startChapter(ch);
+    wrap.appendChild(card);
+    map.appendChild(wrap);
+  });
+}
+
+function confirmReset() {
+  if (confirm('Er du sikker på du vil nulstille alt fremskridt?')) {
+    progress = { totalXp: 0, dayStreak: 0, lastPlayed: null, completed: [], chapterStars: {} };
+    saveProgress();
+    renderHome();
+  }
+}
+
+// ============ EXERCISE BUILDING ============
+function buildExercises(chapter) {
+  const level = chapter.level;
+  const words = shuffle(wordBank[level]);
+  const sents = shuffle(sentences[level]);
+  const list = [];
+  let wordIdx = 0;
+  let sentIdx = 0;
+  const seq = ['da2en', 'en2da', 'listen', 'sentence', 'match', 'type', 'da2en', 'sentence', 'en2da', 'listen', 'match', 'type'];
+  seq.forEach(type => {
+    if (type === 'match') {
+      const matchWords = words.slice(wordIdx % words.length, (wordIdx % words.length) + 4);
+      while (matchWords.length < 4) matchWords.push(words[matchWords.length]);
+      list.push({ type: 'match', words: matchWords });
+      wordIdx += 4;
+    } else if (type === 'sentence') {
+      list.push({ type: 'sentence', sentence: sents[sentIdx % sents.length] });
+      sentIdx += 1;
+    } else {
+      list.push({ type: type, word: words[wordIdx % words.length] });
+      wordIdx += 1;
+    }
+  });
+  return list;
+}
+
+// ============ CHAPTER FLOW ============
+function startChapter(chapter) {
+  updateDayStreak();
+  activeChapter = chapter;
+  exercises = buildExercises(chapter);
+  currentExercise = 0;
+  xp = 0;
+  hearts = 5;
+  streak = 0;
+  wrongWords = [];
+  correctCount = 0;
+  totalAnswered = 0;
+  renderGameShell();
+  showExercise();
+}
+
+function renderGameShell() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <button onclick="quitToHome()" style="padding: 6px 10px; font-size: 18px; min-height: 0;">✕</button>
+      <div style="flex: 1; height: 12px; background: #f0eee6; border-radius: 6px; overflow: hidden;">
+        <div id="progress-bar" style="height: 100%; width: 0%; background: #1D9E75; transition: width 0.4s;"></div>
+      </div>
+      <div class="stat-pill" style="font-weight: 500;">
+        <span id="hearts-display">❤️❤️❤️❤️❤️</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;">
+      <div class="stat-pill">⭐ <span id="xp-display" style="font-weight: 500;">0</span></div>
+      <div class="stat-pill">🔥 <span id="streak-display" style="font-weight: 500;">0</span></div>
+      <div class="stat-pill"><span id="exercise-num" style="font-weight: 500;">1</span>/<span id="exercise-total">12</span></div>
+      <div class="stat-pill" style="background: #E6F1FB; color: #0C447C; font-weight: 500;" id="chapter-title-display"></div>
+    </div>
+    <div id="exercise-area" class="card" style="min-height: 280px;"></div>
+    <div id="action-area" style="margin-top: 12px;"></div>
+    <div id="feedback-bar" style="margin-top: 12px; padding: 14px; border-radius: 10px; display: none;"></div>
+  `;
+  document.getElementById('chapter-title-display').textContent = activeChapter.icon + ' ' + activeChapter.name;
+}
+
+function updateTopBar() {
+  document.getElementById('progress-bar').style.width = (currentExercise / exercises.length * 100) + '%';
+  document.getElementById('hearts-display').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(5 - hearts);
+  document.getElementById('xp-display').textContent = xp;
+  document.getElementById('streak-display').textContent = streak;
+  document.getElementById('exercise-num').textContent = currentExercise + 1;
+  document.getElementById('exercise-total').textContent = exercises.length;
+}
+
+function showExercise() {
+  answered = false;
+  document.getElementById('feedback-bar').style.display = 'none';
+  document.getElementById('action-area').innerHTML = '';
+  updateTopBar();
+  currentExerciseData = exercises[currentExercise];
+  const type = currentExerciseData.type;
+  if (type === 'en2da') showEn2Da();
+  else if (type === 'da2en') showDa2En();
+  else if (type === 'listen') showListen();
+  else if (type === 'type') showType();
+  else if (type === 'match') showMatch();
+  else if (type === 'sentence') showSentence();
+}
+
+function showEn2Da() {
+  const q = currentExerciseData.word;
+  const wrong = shuffle(wordBank[activeChapter.level].filter(w => w.da !== q.da)).slice(0, 3);
+  const options = shuffle([q, ...wrong]);
+  const area = document.getElementById('exercise-area');
+  area.innerHTML = `
+    <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 8px; letter-spacing: 0.5px;">VÆLG DEN RIGTIGE OVERSÆTTELSE</div>
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+      <div style="font-size: 50px;">${q.emoji}</div>
+      <div>
+        <div style="font-size: 24px; font-weight: 500;">${q.en}</div>
+        <button onclick="speak('${q.en}')" style="margin-top: 6px; padding: 4px 10px; font-size: 12px; min-height: 0;">🔊 Lyt</button>
+      </div>
+    </div>
+    <div id="opt-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;"></div>
+  `;
+  const grid = document.getElementById('opt-grid');
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.textContent = opt.da;
+    btn.style.cssText = 'padding: 14px 8px; font-size: 14px;';
+    btn.onclick = () => handleChoice(opt.da, q.da, btn, q);
+    grid.appendChild(btn);
+  });
+}
+
+function showDa2En() {
+  const q = currentExerciseData.word;
+  const wrong = shuffle(wordBank[activeChapter.level].filter(w => w.en !== q.en)).slice(0, 3);
+  const options = shuffle([q, ...wrong]);
+  const area = document.getElementById('exercise-area');
+  area.innerHTML = `
+    <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 8px; letter-spacing: 0.5px;">HVAD HEDDER DET PÅ ENGELSK?</div>
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+      <div style="font-size: 50px;">${q.emoji}</div>
+      <div style="font-size: 24px; font-weight: 500;">${q.da}</div>
+    </div>
+    <div id="opt-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;"></div>
+  `;
+  const grid = document.getElementById('opt-grid');
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.innerHTML = `${opt.en} <span onclick="event.stopPropagation(); speak('${opt.en}')" style="margin-left: 4px; font-size: 11px; opacity: 0.6;">🔊</span>`;
+    btn.style.cssText = 'padding: 14px 8px; font-size: 14px;';
+    btn.onclick = () => handleChoice(opt.en, q.en, btn, q);
+    grid.appendChild(btn);
+  });
+}
+
+function showListen() {
+  const q = currentExerciseData.word;
+  const wrong = shuffle(wordBank[activeChapter.level].filter(w => w.en !== q.en)).slice(0, 3);
+  const options = shuffle([q, ...wrong]);
+  const area = document.getElementById('exercise-area');
+  area.innerHTML = `
+    <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 8px; letter-spacing: 0.5px;">LYT OG VÆLG DET DU HØRER</div>
+    <div style="text-align: center; margin: 18px 0;">
+      <button onclick="speak('${q.en}')" style="padding: 22px 28px; font-size: 28px; background: #185FA5; color: white; border: none; border-radius: 14px;">🔊 Tryk for at høre</button>
+      <div style="margin-top: 8px; font-size: 12px; color: #5f5e5a;">Du kan trykke flere gange</div>
+    </div>
+    <div id="opt-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;"></div>
+  `;
+  setTimeout(() => speak(q.en), 400);
+  const grid = document.getElementById('opt-grid');
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.textContent = opt.en;
+    btn.style.cssText = 'padding: 14px 8px; font-size: 14px;';
+    btn.onclick = () => handleChoice(opt.en, q.en, btn, q);
+    grid.appendChild(btn);
+  });
+}
+
+function showType() {
+  const q = currentExerciseData.word;
+  const area = document.getElementById('exercise-area');
+  area.innerHTML = `
+    <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 8px; letter-spacing: 0.5px;">SKRIV ORDET PÅ ENGELSK</div>
+    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px;">
+      <div style="font-size: 50px;">${q.emoji}</div>
+      <div style="font-size: 24px; font-weight: 500;">${q.da}</div>
+    </div>
+    <input type="text" id="type-input" placeholder="Skriv her..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    <div style="margin-top: 8px; font-size: 12px; color: #5f5e5a;">💡 ${q.en.length} bogstaver, starter med "${q.en[0]}"</div>
+  `;
+  const input = document.getElementById('type-input');
+  setTimeout(() => input.focus(), 100);
+  input.onkeydown = (e) => { if (e.key === 'Enter') checkTypedAnswer(); };
+  document.getElementById('action-area').innerHTML = `
+    <button onclick="checkTypedAnswer()" style="width: 100%; padding: 14px; font-size: 16px; font-weight: 500; background: #1D9E75; color: white; border: none; border-radius: 10px;">TJEK SVAR</button>
+  `;
+}
+
+function checkTypedAnswer() {
+  if (answered) return;
+  const input = document.getElementById('type-input');
+  const userAnswer = input.value.trim().toLowerCase();
+  const q = currentExerciseData.word;
+  const correct = q.en.toLowerCase();
+  if (userAnswer === correct) {
+    input.style.borderColor = '#1D9E75';
+    input.style.background = '#E1F5EE';
+    handleResult(true, q);
+  } else {
+    input.style.borderColor = '#A32D2D';
+    input.style.background = '#FCEBEB';
+    handleResult(false, q, correct);
+  }
+}
+
+let matchState = { da: [], en: [], selectedDa: null, selectedEn: null, matched: [] };
+
+function showMatch() {
+  const words = currentExerciseData.words;
+  matchState = {
+    da: shuffle(words),
+    en: shuffle(words),
+    selectedDa: null,
+    selectedEn: null,
+    matched: []
+  };
+  const area = document.getElementById('exercise-area');
+  area.innerHTML = `
+    <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 12px; letter-spacing: 0.5px;">MATCH ORDENE PARVIS</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <div id="da-col"></div>
+      <div id="en-col"></div>
+    </div>
+  `;
+  renderMatch();
+}
+
+function renderMatch() {
+  const daCol = document.getElementById('da-col');
+  const enCol = document.getElementById('en-col');
+  daCol.innerHTML = '';
+  enCol.innerHTML = '';
+  matchState.da.forEach((w, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = w.emoji + ' ' + w.da;
+    btn.style.cssText = 'width: 100%; padding: 12px 8px; font-size: 13px; font-weight: 500; margin-bottom: 6px; text-align: left;';
+    if (matchState.matched.includes(w.en)) {
+      btn.style.background = '#9FE1CB';
+      btn.style.color = '#04342C';
+      btn.style.borderColor = '#1D9E75';
+      btn.style.opacity = '0.5';
+      btn.disabled = true;
+    } else if (matchState.selectedDa === i) {
+      btn.style.background = '#B5D4F4';
+      btn.style.borderColor = '#185FA5';
+    }
+    btn.onclick = () => selectMatch('da', i);
+    daCol.appendChild(btn);
+  });
+  matchState.en.forEach((w, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = w.en;
+    btn.style.cssText = 'width: 100%; padding: 12px 8px; font-size: 13px; font-weight: 500; margin-bottom: 6px; text-align: left;';
+    if (matchState.matched.includes(w.en)) {
+      btn.style.background = '#9FE1CB';
+      btn.style.color = '#04342C';
+      btn.style.borderColor = '#1D9E75';
+      btn.style.opacity = '0.5';
+      btn.disabled = true;
+    } else if (matchState.selectedEn === i) {
+      btn.style.background = '#B5D4F4';
+      btn.style.borderColor = '#185FA5';
+    }
+    btn.onclick = () => selectMatch('en', i);
+    enCol.appendChild(btn);
+  });
+}
+
+function selectMatch(side, idx) {
+  if (side === 'da') matchState.selectedDa = idx;
+  else {
+    matchState.selectedEn = idx;
+    speak(matchState.en[idx].en);
+  }
+  if (matchState.selectedDa !== null && matchState.selectedEn !== null) {
+    const daWord = matchState.da[matchState.selectedDa];
+    const enWord = matchState.en[matchState.selectedEn];
+    if (daWord.en === enWord.en) {
+      matchState.matched.push(daWord.en);
+      matchState.selectedDa = null;
+      matchState.selectedEn = null;
+      renderMatch();
+      if (matchState.matched.length === currentExerciseData.words.length) {
+        setTimeout(() => handleResult(true, null), 400);
+      }
+    } else {
+      const daBtns = document.getElementById('da-col').querySelectorAll('button');
+      const enBtns = document.getElementById('en-col').querySelectorAll('button');
+      if (daBtns[matchState.selectedDa]) {
+        daBtns[matchState.selectedDa].style.background = '#F7C1C1';
+        daBtns[matchState.selectedDa].style.borderColor = '#A32D2D';
+      }
+      if (enBtns[matchState.selectedEn]) {
+        enBtns[matchState.selectedEn].style.background = '#F7C1C1';
+        enBtns[matchState.selectedEn].style.borderColor = '#A32D2D';
+      }
+      if (!wrongWords.find(w => w.en === daWord.en)) wrongWords.push(daWord);
+      setTimeout(() => {
+        matchState.selectedDa = null;
+        matchState.selectedEn = null;
+        renderMatch();
+      }, 700);
+    }
+  }
+}
+
+let sentenceState = { selected: [], available: [] };
+
+function showSentence() {
+  const s = currentExerciseData.sentence;
+  const distractors = ['big', 'small', 'good', 'fast', 'today', 'and'];
+  const extraWord = distractors[Math.floor(Math.random() * distractors.length)];
+  const allWords = [...s.words];
+  if (!allWords.includes(extraWord)) allWords.push(extraWord);
+  sentenceState = {
+    selected: [],
+    available: shuffle(allWords).map((w, i) => ({ word: w, id: i, used: false }))
+  };
+  const area = document.getElementById('exercise-area');
+  area.innerHTML = `
+    <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 8px; letter-spacing: 0.5px;">BYG SÆTNINGEN PÅ ENGELSK</div>
+    <div style="background: #f0eee6; border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+      <div style="font-size: 12px; color: #5f5e5a; margin-bottom: 4px;">Oversæt:</div>
+      <div style="font-size: 16px; font-weight: 500;">${s.da}</div>
+      <button onclick="speak('${s.en}')" style="margin-top: 8px; padding: 4px 10px; font-size: 12px; min-height: 0;">🔊 Lyt</button>
+    </div>
+    <div id="selected-row" style="min-height: 56px; border-bottom: 2px solid rgba(0,0,0,0.12); padding: 10px 4px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
+    <div id="available-row" style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 56px;"></div>
+  `;
+  document.getElementById('action-area').innerHTML = `
+    <button onclick="checkSentence()" id="sentence-check" style="width: 100%; padding: 14px; font-size: 16px; font-weight: 500; background: #f0eee6; color: #888780; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 10px;" disabled>VÆLG ORDENE</button>
+  `;
+  renderSentence();
+}
+
+function renderSentence() {
+  const sel = document.getElementById('selected-row');
+  const avail = document.getElementById('available-row');
+  sel.innerHTML = '';
+  avail.innerHTML = '';
+  sentenceState.selected.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.textContent = item.word;
+    btn.style.cssText = 'padding: 9px 12px; font-size: 14px; font-weight: 500; background: #B5D4F4; color: #042C53; border: 0.5px solid #185FA5; border-radius: 8px; min-height: 0;';
+    btn.onclick = () => unpickWord(idx);
+    sel.appendChild(btn);
+  });
+  sentenceState.available.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.textContent = item.word;
+    btn.style.cssText = `padding: 9px 12px; font-size: 14px; font-weight: 500; min-height: 0; ${item.used ? 'opacity: 0.3; pointer-events: none;' : ''}`;
+    btn.onclick = () => pickWord(item.id);
+    avail.appendChild(btn);
+  });
+  const checkBtn = document.getElementById('sentence-check');
+  if (sentenceState.selected.length > 0) {
+    checkBtn.disabled = false;
+    checkBtn.style.background = '#1D9E75';
+    checkBtn.style.color = 'white';
+    checkBtn.style.border = 'none';
+    checkBtn.textContent = 'TJEK SVAR';
+  } else {
+    checkBtn.disabled = true;
+    checkBtn.style.background = '#f0eee6';
+    checkBtn.style.color = '#888780';
+    checkBtn.style.border = '0.5px solid rgba(0,0,0,0.12)';
+    checkBtn.textContent = 'VÆLG ORDENE';
+  }
+}
+
+function pickWord(id) {
+  const item = sentenceState.available.find(w => w.id === id);
+  if (item && !item.used) {
+    item.used = true;
+    sentenceState.selected.push({ word: item.word, id: id });
+    renderSentence();
+  }
+}
+
+function unpickWord(idx) {
+  const item = sentenceState.selected[idx];
+  const avail = sentenceState.available.find(w => w.id === item.id);
+  if (avail) avail.used = false;
+  sentenceState.selected.splice(idx, 1);
+  renderSentence();
+}
+
+function checkSentence() {
+  if (answered) return;
+  const userSentence = sentenceState.selected.map(s => s.word).join(' ').toLowerCase().trim();
+  const correct = currentExerciseData.sentence.en.toLowerCase().trim();
+  const wordObj = { en: currentExerciseData.sentence.en, da: currentExerciseData.sentence.da, emoji: '💬' };
+  if (userSentence === correct) {
+    handleResult(true, wordObj);
+  } else {
+    handleResult(false, wordObj, currentExerciseData.sentence.en);
+  }
+}
+
+function handleChoice(chosen, correct, btn, wordObj) {
+  if (answered) return;
+  if (chosen === correct) {
+    btn.style.background = '#9FE1CB';
+    btn.style.color = '#04342C';
+    btn.style.borderColor = '#1D9E75';
+    handleResult(true, wordObj);
+  } else {
+    btn.style.background = '#F7C1C1';
+    btn.style.color = '#501313';
+    btn.style.borderColor = '#A32D2D';
+    document.querySelectorAll('#opt-grid button').forEach(b => {
+      const txt = b.textContent.trim();
+      if (txt === correct || txt.startsWith(correct + ' ')) {
+        b.style.background = '#9FE1CB';
+        b.style.color = '#04342C';
+        b.style.borderColor = '#1D9E75';
+      }
+    });
+    handleResult(false, wordObj, correct);
+  }
+}
+
+function handleResult(correct, wordObj, correctAnswer) {
+  if (answered) return;
+  answered = true;
+  totalAnswered++;
+  const feedback = document.getElementById('feedback-bar');
+  const action = document.getElementById('action-area');
+
+  if (correct) {
+    correctCount++;
+    streak++;
+    const points = 10 + streak * 2;
+    xp += points;
+    feedback.style.background = '#E1F5EE';
+    feedback.style.color = '#04342C';
+    feedback.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: center;"><div><span style="font-size: 17px;">✅ Sådan!</span><br><span style="font-size: 12px;">+${points} XP</span></div><div style="font-size: 22px;">🎉</div></div>`;
+    if (wordObj && wordObj.en) speak(wordObj.en);
+  } else {
+    streak = 0;
+    hearts = Math.max(0, hearts - 1);
+    if (wordObj && wordObj.en && !wrongWords.find(w => w.en === wordObj.en)) wrongWords.push(wordObj);
+    feedback.style.background = '#FCEBEB';
+    feedback.style.color = '#501313';
+    const correctText = correctAnswer ? `<br><span style="font-size: 12px;">Det rigtige svar: <strong>${correctAnswer}</strong></span>` : '';
+    feedback.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: center;"><div><span style="font-size: 17px;">❌ Ikke helt</span>${correctText}</div><div style="font-size: 22px;">💔</div></div>`;
+    if (correctAnswer) speak(correctAnswer);
+  }
+
+  feedback.style.display = 'block';
+  updateTopBar();
+  action.innerHTML = `<button onclick="nextExercise()" style="width: 100%; padding: 14px; font-size: 16px; font-weight: 500; background: ${correct ? '#1D9E75' : '#A32D2D'}; color: white; border: none; border-radius: 10px;">FORTSÆT →</button>`;
+
+  if (hearts === 0) setTimeout(() => endLesson(true), 1200);
+}
+
+function nextExercise() {
+  currentExercise++;
+  if (currentExercise >= exercises.length) endLesson(false);
+  else showExercise();
+}
+
+function endLesson(failed) {
+  const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+  let stars = 0;
+  let chapterUnlocked = false;
+  let nextCh = null;
+
+  if (!failed) {
+    stars = 1;
+    if (accuracy >= 70) stars = 2;
+    if (accuracy >= 90 && hearts >= 4) stars = 3;
+    progress.totalXp += xp;
+    if (!progress.completed.includes(activeChapter.id)) {
+      progress.completed.push(activeChapter.id);
+      chapterUnlocked = true;
+    }
+    const prevStars = progress.chapterStars[activeChapter.id] || 0;
+    if (stars > prevStars) progress.chapterStars[activeChapter.id] = stars;
+    saveProgress();
+    if (chapterUnlocked && activeChapter.id < chapters.length) {
+      nextCh = chapters[activeChapter.id];
+    }
+  }
+
+  let emoji, title, msg;
+  if (failed) {
+    emoji = '💔'; title = 'Ingen flere hjerter'; msg = 'Bare rolig! Prøv igen og bliv endnu bedre.';
+  } else if (accuracy === 100 && hearts === 5) {
+    emoji = '🌟'; title = 'PERFEKT!'; msg = 'Du er en rigtig hesteekspert! ' + '⭐'.repeat(stars);
+  } else if (accuracy >= 80) {
+    emoji = '🏆'; title = 'Super flot!'; msg = 'Du klarede dig rigtigt godt! ' + '⭐'.repeat(stars);
+  } else if (accuracy >= 60) {
+    emoji = '🥇'; title = 'Godt klaret!'; msg = 'Du lærer hurtigt - bliv ved! ' + '⭐'.repeat(stars);
+  } else {
+    emoji = '🐴'; title = 'God indsats!'; msg = 'Øvelse gør mester. ' + (stars > 0 ? '⭐'.repeat(stars) : '');
+  }
+
+  const app = document.getElementById('app');
+  let unlockHTML = '';
+  if (nextCh) {
+    unlockHTML = `
+      <div style="background: #FAEEDA; border: 2px solid #EF9F27; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+        <div style="font-size: 26px;">🔓</div>
+        <div style="font-size: 14px; font-weight: 500; color: #633806; margin-top: 4px;">Nyt kapitel låst op!</div>
+        <div style="font-size: 13px; color: #854F0B;">${nextCh.icon} ${nextCh.name}</div>
+      </div>
+    `;
+  }
+
+  let wrongHTML = '';
+  if (wrongWords.length > 0) {
+    wrongHTML = `
+      <div style="text-align: left; margin-bottom: 14px;">
+        <h3 style="font-size: 13px; font-weight: 500; margin: 0 0 8px; color: #5f5e5a;">Ord du kan øve mere på:</h3>
+        <div id="wrong-list"></div>
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+    <div class="card" style="text-align: center;">
+      <div style="font-size: 56px; margin-bottom: 6px;">${emoji}</div>
+      <h2 style="margin: 0 0 6px;">${title}</h2>
+      <p style="margin: 0 0 18px; color: #5f5e5a; font-size: 14px;">${msg}</p>
+      ${unlockHTML}
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px;">
+        <div style="background: #FAEEDA; border-radius: 10px; padding: 12px;">
+          <div style="font-size: 12px; color: #854F0B;">XP</div>
+          <div style="font-size: 20px; font-weight: 500; color: #633806;">${xp}</div>
+        </div>
+        <div style="background: #E1F5EE; border-radius: 10px; padding: 12px;">
+          <div style="font-size: 12px; color: #0F6E56;">Præcision</div>
+          <div style="font-size: 20px; font-weight: 500; color: #04342C;">${accuracy}%</div>
+        </div>
+        <div style="background: #FCEBEB; border-radius: 10px; padding: 12px;">
+          <div style="font-size: 12px; color: #A32D2D;">Hjerter</div>
+          <div style="font-size: 20px; font-weight: 500; color: #501313;">${hearts}/5</div>
+        </div>
+      </div>
+      ${wrongHTML}
+      <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+        <button onclick="restartChapter()" style="padding: 12px 22px; font-size: 14px; font-weight: 500; background: #1D9E75; color: white; border: none; border-radius: 10px;">Tag igen 🔄</button>
+        <button onclick="quitToHome()" style="padding: 12px 22px; font-size: 14px;">Tilbage</button>
+      </div>
+    </div>
+  `;
+
+  if (wrongWords.length > 0) {
+    const list = document.getElementById('wrong-list');
+    wrongWords.forEach(w => {
+      const div = document.createElement('div');
+      div.style.cssText = 'background: #f0eee6; padding: 10px 12px; border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;';
+      div.innerHTML = `<span><span style="font-size: 18px; margin-right: 6px;">${w.emoji}</span><strong style="font-weight: 500;">${w.da}</strong></span><span style="display: flex; align-items: center; gap: 8px;"><span style="color: #185FA5; font-weight: 500;">${w.en}</span><span style="font-size: 13px;">🔊</span></span>`;
+      div.onclick = () => speak(w.en);
+      list.appendChild(div);
+    });
+  }
+}
+
+function restartChapter() {
+  if (activeChapter) startChapter(activeChapter);
+}
+
+function quitToHome() {
+  renderHome();
+}
+
+renderHome();
+</script>
+</body>
+</html>
