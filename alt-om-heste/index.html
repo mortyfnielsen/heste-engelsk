@@ -227,6 +227,27 @@ const BREEDS = {
 };
 const NORDIC = ['islandsk', 'fjord', 'frederiksborger', 'knabstrupper', 'jydsk', 'shetland', 'varmblod'];
 const WORLD = ['arab', 'fuldblod', 'frieser', 'haflinger', 'shire', 'lipizzaner', 'falabella', 'akhalteke', 'mustang', 'quarter'];
+// Engelske læsetekster: hun læser ledetråden på engelsk og vælger racen.
+const CLUE_EN = {
+  islandsk: 'This horse comes from Iceland. It can do two extra gaits called tölt and pace.',
+  fjord: 'This horse comes from Norway. It is always dun, and its short mane stands up.',
+  frederiksborger: 'This is the oldest horse breed in Denmark. A Danish king started it in 1562.',
+  knabstrupper: 'This Danish horse often has lots of small spots, like a leopard.',
+  jydsk: 'This big and strong Danish horse pulls heavy beer wagons.',
+  shetland: 'This small but strong pony comes from islands north of Scotland.',
+  varmblod: 'This Danish sport horse is one of the best in the world at dressage and jumping.',
+  arab: 'This is one of the oldest breeds in the world. It carries its tail high.',
+  fuldblod: 'This is the most famous racehorse in the world. It runs very fast.',
+  frieser: 'This horse from the Netherlands is almost always black. It has long hair on its legs.',
+  haflinger: 'This horse from Austria is always chestnut with a light mane and tail.',
+  shire: 'This is one of the biggest and heaviest horses in the world.',
+  lipizzaner: 'The foals are born dark and turn white when they grow up. They dance in Vienna.',
+  falabella: 'This is one of the smallest horses in the world. It can be as small as a big dog.',
+  akhalteke: 'This horse has a coat that shines like metal in the sun.',
+  mustang: 'These horses live wild in the west of America.',
+  quarter: 'This horse is the fastest over a quarter of a mile. Cowboys love it.'
+};
+Object.keys(CLUE_EN).forEach(k => { BREEDS[k].clueEn = CLUE_EN[k]; });
 
 // =====================================================================
 // HJÆLPERE
@@ -394,245 +415,258 @@ function headSVG(look) {
 // =====================================================================
 // SPØRGSMÅL
 // =====================================================================
-// Typer: choice, tf, type, listen, match, order.
-// Felter: q (spørgsmål), a (svar), opts, fact (vises bagefter), say (engelsk ord), vis, reveal, card.
+// Alle opgaver træner dansk/engelsk. Hestefakta vises kun bagefter som "Vidste du?".
+function W(da, en, o = {}) { return { da, en, alt: o.alt || [], vis: o.vis, fact: o.fact }; }
+const E = e => ({ emoji: e });
+function coatW(k) { const c = COATS[k]; return W(c.name.toLowerCase(), c.en, { vis: { horse: { coat: k } }, fact: c.fact, alt: k === 'skimmel' ? ['gray'] : [] }); }
+function partW(k) { const p = PARTS[k]; return W(p.name.toLowerCase(), p.en, { vis: { spot: k }, fact: p.fact }); }
+function breedW(id) { const b = BREEDS[id]; return W(b.name.toLowerCase(), b.en, { vis: { horse: b.look }, fact: b.facts[0] }); }
 
-function colorQ(coat) {
-  const c = COATS[coat];
-  const others = pick(MAIN_COATS.filter(k => k !== coat), 3).map(k => COATS[k].name);
-  return { t: 'choice', q: 'Hvilken farve har hesten?', vis: { horse: { coat, marking: pick(['ingen', 'stjerne', 'blis'], 1)[0] } },
-    opts: [c.name, ...others], a: c.name, fact: c.fact, say: c.en };
+const CONTENT = {
+  colors: {
+    words: [...MAIN_COATS.map(coatW),
+      W('hvid', 'white', { vis: E('🤍') }),
+      W('farve', 'colour', { alt: ['color'], vis: E('🎨'), fact: 'Englænderne skriver colour, og amerikanerne skriver color. Begge er rigtige.' }),
+      W('pels', 'coat', { vis: E('🐴'), fact: 'Hestens pels hedder coat på engelsk, ligesom en frakke.' }),
+      W('stribe', 'stripe', { vis: E('〰️') }),
+      W('plet', 'spot', { vis: E('🔴') }),
+      W('man', 'mane', { vis: E('💇') }),
+      W('hale', 'tail', { vis: E('🐴') })],
+    sentences: [['Hesten er sort', 'The horse is black'], ['Min pony er skimmel', 'My pony is grey'],
+      ['Den brune hest har en sort man', 'The bay horse has a black mane'], ['Føllet har hvide pletter', 'The foal has white spots'],
+      ['Jeg elsker min isabel hest', 'I love my palomino horse'], ['Fuksen har en lang hale', 'The chestnut has a long tail']],
+    tf: [['A bay horse always has a black mane.', true, 'En brun hest har altid sort man.'],
+      ['A chestnut horse has a black mane.', false, 'En fuks har aldrig sort man.'],
+      ['Grey horses are born dark.', true, 'Skimler fødes mørke og bliver lysere med alderen.'],
+      ['A palomino has a white mane.', true, 'En isabel har hvid eller lys man.'],
+      ['A dun horse has a stripe on its back.', true, 'En blakket hest har en ålestribe ned ad ryggen.']]
+  },
+  marks: {
+    words: [
+      W('stjerne', 'star', { vis: { head: { coat: 'brun', marking: 'stjerne' } }, fact: MARKS.stjerne.fact }),
+      W('blis', 'blaze', { vis: { head: { coat: 'fuks', marking: 'blis' } }, fact: MARKS.blis.fact }),
+      W('sokker', 'socks', { vis: { horse: { coat: 'brun', legs: 'sokker' } }, fact: LEGMARKS.sokker.fact }),
+      W('strømper', 'stockings', { vis: { horse: { coat: 'fuks', legs: 'strømper' } }, fact: LEGMARKS.strømper.fact }),
+      W('aftegn', 'markings', { vis: { head: { coat: 'sort', marking: 'blis' } }, fact: 'Aftegn er de hvide områder på hestens hoved og ben.' }),
+      W('hingst', 'stallion', { vis: E('🐎'), fact: 'En hingst kan blive far til føl.' }),
+      W('hoppe', 'mare', { vis: E('🐴'), fact: 'En hoppe er en voksen hun-hest.' }),
+      W('vallak', 'gelding', { vis: E('🐴'), fact: 'En vallak er en kastreret han-hest. Vallakker er tit rolige.' }),
+      W('føl', 'foal', { vis: E('🐴🍼'), fact: 'Et føl kan stå op inden for cirka en time efter fødslen.' }),
+      W('hoppeføl', 'filly', { vis: E('🐴🎀'), fact: 'Et ungt hoppeføl hedder filly på engelsk.' }),
+      W('hingsteføl', 'colt', { vis: E('🐴💙'), fact: 'Et ungt hingsteføl hedder colt på engelsk.' }),
+      W('flok', 'herd', { vis: E('🐎🐎🐎'), fact: 'Heste er flokdyr og vil helst ikke være alene.' })],
+    sentences: [['Hoppen har et føl', 'The mare has a foal'], ['Hingsten er meget stor', 'The stallion is very big'],
+      ['Min hest har en hvid blis', 'My horse has a white blaze'], ['Føllet drikker mælk', 'The foal drinks milk'],
+      ['Hestene lever i en flok', 'The horses live in a herd']],
+    tf: [['A mare is a female horse.', true, 'En hoppe er en hun-hest.'],
+      ['A foal is an old horse.', false, 'Et føl er en babyhest.'],
+      ['A blaze is a white stripe on the face.', true, 'En blis er en hvid stribe i ansigtet.'],
+      ['A filly is a young male horse.', false, 'En filly er et ungt hoppeføl. Et ungt hingsteføl hedder colt.'],
+      ['Horses like to live in a herd.', true, 'Heste kan godt lide at leve i en flok.']]
+  },
+  groom: {
+    words: [
+      W('gummistrigle', 'curry comb', { vis: E('🧼'), fact: 'Gummistriglen bruger du i små cirkler for at løsne snavs.' }),
+      W('karde', 'body brush', { vis: E('🪮'), fact: 'Karden bruger du i hårets retning, så pelsen bliver blank.' }),
+      W('rodbørste', 'dandy brush', { vis: E('🧹'), fact: 'Rodbørsten er hård og fjerner tørt mudder.' }),
+      W('hovkradser', 'hoof pick', { vis: E('🪝'), fact: 'Du kradser hoven ren fra hælen mod tåen.' }),
+      W('mankekam', 'mane comb', { vis: E('💇') }),
+      W('svamp', 'sponge', { vis: E('🧽'), fact: 'Svampen bruger du til øjne, næsebor og mule.' }),
+      W('striglekasse', 'grooming kit', { vis: E('🧰') }),
+      W('strigle', 'groom', { vis: E('🐴✨'), fact: 'At strigle hedder to groom på engelsk.' }),
+      W('snavs', 'dirt', { vis: E('🟤') }),
+      W('mudder', 'mud', { vis: E('🟫') }),
+      W('ren', 'clean', { vis: E('✨') }),
+      W('blank', 'shiny', { vis: E('🌟'), fact: 'En velstriglet hest har en blank pels.' })],
+    sentences: [['Jeg strigler min hest hver dag', 'I groom my horse every day'], ['Hesten er ren og blank', 'The horse is clean and shiny'],
+      ['Rens hovene med hovkradseren', 'Clean the hooves with the hoof pick'], ['Ponyen er fuld af mudder', 'The pony is full of mud'],
+      ['Børst manen forsigtigt', 'Brush the mane gently']],
+    order: { q: 'Put the grooming steps in the right order', items: ['Tie up the horse', 'Use the curry comb', 'Brush with the body brush', 'Clean the eyes with a sponge'],
+      fact: 'På dansk: Bind hesten, strigl med gummistriglen, børst med karden, og tør øjnene med en svamp.' },
+    tf: [['You clean the hooves with a hoof pick.', true, 'Du renser hovene med en hovkradser.'],
+      ['You use the sponge on the hooves.', false, 'Svampen bruges til øjne og mule, ikke til hovene.'],
+      ['Use the curry comb in small circles.', true, 'Brug gummistriglen i små cirkler.'],
+      ['Horses groom each other when they are friends.', true, 'Heste strigler hinanden, når de er venner.']]
+  },
+  tack: {
+    words: [
+      W('sadel', 'saddle', { vis: E('🏇') }), W('trense', 'bridle', { vis: E('🐴') }),
+      W('tøjler', 'reins', { vis: E('🪢'), fact: 'Tøjlerne holder du i hænderne, når du rider.' }),
+      W('stigbøjle', 'stirrup', { vis: E('🥾'), fact: 'Stigbøjlerne er til dine fødder.' }),
+      W('gjord', 'girth', { vis: E('🎀'), fact: 'Gjorden holder sadlen fast. Stram den igen, før du sidder op.' }),
+      W('underlag', 'saddle pad', { vis: E('🟦') }),
+      W('bidsel', 'bit', { vis: E('⚙️'), fact: 'Bidslet ligger i et mellemrum i munden, hvor hesten ingen tænder har.' }),
+      W('grime', 'halter', { vis: E('🪢') }), W('træktov', 'lead rope', { vis: E('🪢') }),
+      W('dækken', 'rug', { alt: ['blanket'], vis: E('🧣'), fact: 'Et dækken holder hesten varm og tør. Det kan også hedde blanket.' }),
+      W('ridehjelm', 'riding helmet', { alt: ['helmet'], vis: E('⛑️') }),
+      W('sadelrum', 'tack room', { vis: E('🚪'), fact: 'Alt hestens udstyr hedder tack på engelsk.' }),
+      W('handsker', 'gloves', { vis: E('🧤') })],
+    sentences: [['Læg sadlen på hesten', 'Put the saddle on the horse'], ['Jeg har altid ridehjelm på', 'I always wear a riding helmet'],
+      ['Trensen hænger i sadelrummet', 'The bridle hangs in the tack room'], ['Hold tøjlerne i begge hænder', 'Hold the reins in both hands'],
+      ['Hesten har et varmt dækken på', 'The horse wears a warm rug']],
+    order: { q: 'Put the steps in the right order', items: ['Put on the saddle pad', 'Put the saddle on top', 'Do up the girth', 'Tighten the girth before you get on'],
+      fact: 'På dansk: Læg underlaget på, læg sadlen ovenpå, spænd gjorden, og stram den igen, før du sidder op.' },
+    tf: [["The bit goes in the horse's mouth.", true, 'Bidslet ligger i hestens mund.'],
+      ['A rug keeps the horse warm.', true, 'Et dækken holder hesten varm.'],
+      ['You wear the stirrups on your head.', false, 'Stigbøjlerne er til fødderne. Ridehjelmen er til hovedet.'],
+      ['You lead a horse with a halter and a lead rope.', true, 'Man leder en hest med grime og træktov.']]
+  },
+  nordic: {
+    breeds: NORDIC,
+    words: [
+      W('Danmark', 'Denmark', { vis: E('🇩🇰') }), W('Norge', 'Norway', { vis: E('🇳🇴') }), W('Island', 'Iceland', { vis: E('🇮🇸') }),
+      W('Sverige', 'Sweden', { vis: E('🇸🇪') }), W('Skotland', 'Scotland', { vis: E('🏴󠁧󠁢󠁳󠁣󠁴󠁿') }),
+      W('ø', 'island', { vis: E('🏝️'), fact: 'Pas på! Island hedder Iceland på engelsk. Ordet island betyder ø.' }),
+      W('race', 'breed', { vis: E('📋'), fact: 'En hesterace hedder a horse breed på engelsk.' }),
+      W('trækhest', 'draught horse', { alt: ['draft horse'], vis: E('🪵'), fact: 'Englænderne skriver draught horse, og amerikanerne skriver draft horse.' }),
+      ...['islandsk', 'fjord', 'jydsk', 'shetland', 'varmblod'].map(breedW)],
+    sentences: [['Den islandske hest kommer fra Island', 'The Icelandic horse comes from Iceland'], ['Fjordhesten er altid blakket', 'The Fjord horse is always dun'],
+      ['Shetlandsponyen er lille men stærk', 'The Shetland pony is small but strong'], ['Knabstrupperen har mange prikker', 'The Knabstrupper has many spots']],
+    tf: [['The Fjord horse comes from Sweden.', false, 'Fjordhesten kommer fra Norge, på engelsk Norway.'],
+      ['A Knabstrupper often has spots.', true, 'En knabstrupper har tit prikker.'],
+      ['The Jutland horse is a tiny pony.', false, 'Den jyske hest er en stor trækhest.'],
+      ['Icelandic horses have up to five gaits.', true, 'Islandske heste har op til fem gangarter.']]
+  },
+  world: {
+    breeds: WORLD,
+    words: [
+      W('England', 'England', { vis: E('🏴󠁧󠁢󠁥󠁮󠁧󠁿') }), W('Holland', 'the Netherlands', { alt: ['netherlands', 'holland'], vis: E('🇳🇱'), fact: 'Holland hedder officielt the Netherlands på engelsk.' }),
+      W('Østrig', 'Austria', { vis: E('🇦🇹') }), W('Slovenien', 'Slovenia', { vis: E('🇸🇮') }), W('Spanien', 'Spain', { vis: E('🇪🇸') }),
+      W('vild', 'wild', { vis: E('🌵') }), W('hurtig', 'fast', { vis: E('💨') }), W('stærk', 'strong', { vis: E('💪') }),
+      W('væddeløb', 'race', { alt: ['horse race'], vis: E('🏁'), fact: 'Pas på! Race betyder væddeløb på engelsk. En hesterace hedder breed.' }),
+      W('ørken', 'desert', { vis: E('🏜️') }),
+      ...['fuldblod', 'arab', 'frieser'].map(breedW)],
+    sentences: [['Frieseren er næsten altid sort', 'The Friesian is almost always black'], ['Mustangs lever vildt i Amerika', 'Mustangs live wild in America'],
+      ['Shire-hesten er meget stor og stærk', 'The Shire horse is very big and strong'], ['Fuldblodshesten løber meget hurtigt', 'The Thoroughbred runs very fast']],
+    tf: [['Lipizzaner foals are born white.', false, 'Lipizzanerføl fødes mørke og bliver hvide senere.'],
+      ['The Falabella is one of the smallest horses.', true, 'Falabellaen er en af de mindste heste.'],
+      ['The Haflinger comes from Austria.', true, 'Haflingeren kommer fra Østrig.'],
+      ['Thoroughbreds are slow horses.', false, 'Engelsk fuldblod er hurtige væddeløbsheste.']]
+  },
+  body: {
+    words: [...Object.keys(PARTS).map(partW),
+      W('øre', 'ear', { vis: E('👂') }), W('øje', 'eye', { vis: E('👁️'), fact: 'Heste har de største øjne af alle landdyr.' }),
+      W('næsebor', 'nostril', { vis: E('👃'), fact: 'Heste kan kun trække vejret gennem næsen.' }),
+      W('hoved', 'head', { vis: E('🐴') }), W('hals', 'neck', { vis: E('🦒') })],
+    sentences: [['Hesten har en lang hale', 'The horse has a long tail'], ['Heste har meget store øjne', 'Horses have very big eyes'],
+      ['Hoven er hård som en negl', 'The hoof is hard like a nail'], ['Man måler hesten ved manken', 'You measure the horse at the withers']],
+    tf: [['Horses can breathe through their mouth.', false, 'Heste kan kun trække vejret gennem næsen.'],
+      ['Horses have very big eyes.', true, 'Heste har meget store øjne.'],
+      ["The forelock is on the horse's tail.", false, 'Pandelokken hænger ned i panden.'],
+      ['The hock is on the back leg.', true, 'Hasen sidder på bagbenet.']]
+  },
+  gaits: {
+    words: [
+      W('skridt', 'walk', { vis: E('🚶'), fact: 'Skridt har 4 takter og er den langsomste gangart.' }),
+      W('trav', 'trot', { vis: E('🐴'), fact: 'Trav har 2 takter. Benene bevæger sig diagonalt.' }),
+      W('galop', 'canter', { vis: E('🏇'), fact: 'Pas på! Almindelig galop hedder canter. Gallop er rigtig hurtig galop.' }),
+      W('fuld galop', 'gallop', { vis: E('💨'), fact: 'Gallop er den hurtigste gangart.' }),
+      W('springe', 'jump', { vis: E('🦘') }), W('ører', 'ears', { vis: E('👂') }),
+      W('vred', 'angry', { vis: E('😠'), fact: 'Flade ører bagud er et tegn på, at hesten er vred.' }),
+      W('glad', 'happy', { vis: E('😊') }), W('rolig', 'calm', { vis: E('😌') }),
+      W('bange', 'scared', { alt: ['afraid'], vis: E('😨'), fact: 'Heste er flugtdyr. Bliver de bange, løber de væk.' }),
+      W('nysgerrig', 'curious', { vis: E('🧐'), fact: 'En nysgerrig hest peger ørerne frem mod det, den kigger på.' }),
+      W('træt', 'tired', { vis: E('😴') }), W('sparke', 'kick', { vis: E('🦵') }), W('bide', 'bite', { vis: E('😬') }),
+      W('vrinske', 'neigh', { alt: ['whinny'], vis: E('📣') })],
+    sentences: [['Hesten er bange for plastikposen', 'The horse is scared of the plastic bag'], ['Min pony elsker at galoppere', 'My pony loves to canter'],
+      ['Hendes ører peger frem', 'Her ears point forward'], ['Stå aldrig lige bag en hest', 'Never stand right behind a horse'],
+      ['Hesten vrinsker når den ser mig', 'The horse neighs when it sees me']],
+    order: { q: 'Put the gaits in order from slowest to fastest', items: ['walk', 'trot', 'canter', 'gallop'],
+      fact: 'På dansk: skridt, trav, galop og fuld galop.' },
+    tf: [['Trot is faster than walk.', true, 'Trav er hurtigere end skridt.'],
+      ['Canter is the slowest gait.', false, 'Skridt er den langsomste gangart.'],
+      ['Flat ears can mean the horse is angry.', true, 'Flade ører kan betyde, at hesten er vred.'],
+      ['Horses can sleep standing up.', true, 'Heste kan sove stående.']]
+  },
+  health: {
+    words: [
+      W('hø', 'hay', { vis: E('🌾'), fact: 'Hø er det vigtigste foder for en hest.' }), W('græs', 'grass', { vis: E('🌱') }),
+      W('havre', 'oats', { vis: E('🥣') }), W('gulerod', 'carrot', { vis: E('🥕') }), W('æble', 'apple', { vis: E('🍎') }),
+      W('vand', 'water', { vis: E('💧'), fact: 'En hest drikker 25-50 liter vand om dagen.' }), W('spand', 'bucket', { vis: E('🪣') }),
+      W('dyrlæge', 'vet', { alt: ['veterinarian'], vis: E('🩺'), fact: 'Vet er en forkortelse af veterinarian.' }),
+      W('beslagsmed', 'farrier', { vis: E('🔨'), fact: 'Beslagsmeden kommer hver 6.-8. uge.' }),
+      W('syg', 'sick', { alt: ['ill'], vis: E('🤒') }), W('tænder', 'teeth', { vis: E('🦷'), fact: 'Hestens tænder skubber frem hele livet.' }),
+      W('hestesko', 'horseshoe', { vis: E('🧲') }), W('stald', 'stable', { vis: E('🏠') }),
+      W('boks', 'stall', { vis: E('🚪') }), W('fold', 'paddock', { alt: ['field'], vis: E('🌳') }),
+      W('godbid', 'treat', { vis: E('🍬'), fact: 'Giv altid godbidder på en flad hånd.' })],
+    sentences: [['Hesten spiser hø hver dag', 'The horse eats hay every day'], ['Dyrlægen kigger på tænderne', 'The vet looks at the teeth'],
+      ['Beslagsmeden sætter nye sko på', 'The farrier puts on new shoes'], ['Giv hesten frisk vand', 'Give the horse fresh water'],
+      ['Hestene står i folden', 'The horses are in the paddock']],
+    tf: [['Horses cannot vomit.', true, 'Heste kan ikke kaste op.'],
+      ['Hay is the most important food for a horse.', true, 'Hø er det vigtigste foder for en hest.'],
+      ['A horse drinks one glass of water a day.', false, 'En hest drikker 25-50 liter vand om dagen.'],
+      ['The farrier looks after the hooves.', true, 'Beslagsmeden passer hovene.']]
+  }
+};
+
+// ---------- Opgavetyper ----------
+function uniqueOthers(pool, w, key, n) {
+  const seen = new Set([w[key].toLowerCase()]); const out = [];
+  for (const x of shuffle(pool)) { const v = x[key].toLowerCase(); if (!seen.has(v)) { seen.add(v); out.push(x[key]); } if (out.length === n) break; }
+  return out;
 }
-function headQ(mark) {
-  const m = MARKS[mark];
-  const coat = pick(['fuks', 'brun', 'sort', 'isabel', 'blakket'], 1)[0];
-  const others = ['Stjerne', 'Blis', 'Snip', 'Sok'].filter(n => n !== m.name);
-  return { t: 'choice', q: 'Hvad hedder det hvide aftegn i ansigtet?', vis: { head: { coat, marking: mark } },
-    opts: [m.name, ...pick(others, 3)], a: m.name, fact: m.fact, say: m.en };
+const MAKE = {
+  da2en: (w, pool) => ({ t: 'choice', q: `Hvad hedder "${w.da}" på engelsk?`, vis: w.vis, opts: [w.en, ...uniqueOthers(pool, w, 'en', 3)], a: w.en, say: w.en, fact: w.fact }),
+  en2da: (w, pool) => ({ t: 'choice', big: w.en, q: 'Hvad betyder det på dansk?', opts: [w.da, ...uniqueOthers(pool, w, 'da', 3)], a: w.da, say: w.en, fact: w.fact }),
+  listen: (w, pool) => ({ t: 'listen', a: w.en, opts: [w.en, ...uniqueOthers(pool, w, 'en', 3)], say: w.en, fact: `"${w.en}" betyder ${w.da}.` + (w.fact ? ' ' + w.fact : '') }),
+  type: (w) => ({ t: 'type', q: `Skriv "${w.da}" på engelsk`, a: [w.en, ...w.alt], vis: w.vis, say: w.en, fact: w.fact })
+};
+function matchQ(pool) {
+  const pairs = []; const ens = new Set(), das = new Set();
+  for (const w of shuffle(pool)) { if (!ens.has(w.en.toLowerCase()) && !das.has(w.da)) { ens.add(w.en.toLowerCase()); das.add(w.da); pairs.push([w.da, w.en]); } if (pairs.length === 4) break; }
+  return { t: 'match', q: 'Find de par, der betyder det samme', pairs };
 }
-function legQ(kind) {
-  const l = LEGMARKS[kind];
-  return { t: 'choice', q: 'Hvad kalder man de hvide aftegn på benene?', vis: { horse: { coat: pick(['fuks', 'brun', 'sort'], 1)[0], legs: kind, marking: 'blis' } },
-    opts: ['Hvide sokker', 'Hvide strømper', 'Hvide støvler', 'Hvide handsker'], a: l.name, fact: l.fact, say: l.en };
+function sentenceQ(s, pool) {
+  const inS = new Set(s[1].toLowerCase().split(' '));
+  const extra = shuffle(pool.map(w => w.en).filter(e => !e.includes(' ') && !inS.has(e.toLowerCase()))).slice(0, 2);
+  return { t: 'sentence', da: s[0], a: s[1], extra, say: s[1] };
 }
-function spotQ(key) {
-  const p = PARTS[key];
-  const others = pick(Object.keys(PARTS).filter(k => k !== key), 3).map(k => PARTS[k].name);
-  return { t: 'choice', q: `Hvad hedder den markerede del på ${horseName()}?`, vis: { spot: key }, opts: [p.name, ...others], a: p.name, fact: p.fact, say: p.en };
-}
-function breedQ(id, group) {
+function tfQ(x) { return { t: 'tf', q: x[0], a: x[1], say: x[0], fact: 'På dansk: ' + x[2] }; }
+function readingQ(id, group) {
   const b = BREEDS[id];
-  const others = pick(group.filter(k => k !== id), 3).map(k => BREEDS[k].name);
-  return { t: 'choice', q: b.clue, vis: { emoji: '❓🐴' }, opts: [b.name, ...others], a: b.name,
-    fact: b.facts[1], say: b.en, reveal: { horse: b.look }, card: id };
-}
-function countryQ(id, lands) {
-  const b = BREEDS[id];
-  const others = pick(lands.filter(l => l !== b.land), 3);
-  return { t: 'choice', q: `Hvor kommer racen ${b.name} fra?`, vis: { horse: b.look },
-    opts: [b.land, ...others], a: b.land, fact: b.facts[0], card: id };
-}
-function typeQ(da, answers, fact, vis) {
-  return { t: 'type', q: `Hvad hedder "${da}" på engelsk?`, a: answers, fact, say: answers[0], vis };
-}
-function listenQ(word, opts, fact) { return { t: 'listen', a: word, opts, fact, say: word }; }
-
-// ---------- Kapitel 1: Farver ----------
-const COLOR_EXTRA = [
-  { t: 'tf', q: 'En brun hest kan godt have lys man.', a: false, fact: 'En brun hest har ALTID sort man, hale og underben. Er manen lys, er hesten nok fuks eller isabel.' },
-  { t: 'tf', q: 'Skimler bliver ofte lysere, jo ældre de bliver.', a: true, fact: 'Skimler fødes mørke. Hvert år bliver pelsen lysere, og mange ender næsten hvide.' },
-  { t: 'choice', q: 'Hvad kalder man den mørke stribe langs ryggen på en blakket hest?', opts: ['Ålestribe', 'Zebrastribe', 'Rygbånd', 'Manestribe'], a: 'Ålestribe', fact: 'Ålestriben går fra manen helt ned i halen. Fjordheste har den altid.' },
-  { t: 'choice', q: 'En hest er næsten helt hvid. Hvad kalder man den oftest?', opts: ['Skimmel', 'Isabel', 'Fuks', 'Blakket'], a: 'Skimmel', fact: 'De fleste "hvide" heste er skimler, der er blevet lyse med alderen. På engelsk: grey.' },
-  { t: 'choice', q: 'Hvilken farve kan en fuks ALDRIG have på manen?', opts: ['Sort', 'Rødbrun', 'Lys', 'Gylden'], a: 'Sort', fact: 'En fuks har aldrig sort man. Har en rødbrun hest sort man, er den brun.' },
-  typeQ('brun', ['bay'], 'Pas på! En brun hest hedder bay på engelsk. Ordet brown bruges kun om helt mørkebrune heste.', { horse: { coat: 'brun' } }),
-  typeQ('skimmel', ['grey', 'gray'], 'Englænderne skriver grey, og amerikanerne skriver gray. Begge er rigtige.', { horse: { coat: 'skimmel' } }),
-  { t: 'choice', q: 'Hvilken farve er en hest, der er gylden med hvid man og hale?', opts: ['Isabel', 'Fuks', 'Blakket', 'Skimmel'], a: 'Isabel', fact: COATS.isabel.fact, say: 'palomino' }
-];
-function chColors() {
-  const qs = pick(MAIN_COATS, 6).map(colorQ);
-  qs.push(...pick(COLOR_EXTRA, 4));
-  qs.push({ t: 'match', q: 'Par de danske farver med de engelske', pairs: pick(MAIN_COATS, 4).map(k => [COATS[k].name, COATS[k].en]),
-    fact: 'Hestefarver hedder noget helt særligt på engelsk. Brun hedder fx bay.' });
-  const w = pick(['chestnut', 'bay', 'grey', 'palomino', 'dun'], 1)[0];
-  qs.push(listenQ(w, ['chestnut', 'bay', 'grey', 'palomino', 'dun', 'black'].filter(x => x !== w).slice(0, 3).concat(w),
-    `Du hørte "${w}". Det betyder ${MAIN_COATS.map(k => COATS[k]).find(c => c.en === w).name.toLowerCase()}.`));
-  return qs;
+  const others = pick(group.filter(k => k !== id), 3).map(k => BREEDS[k].en);
+  return { t: 'choice', read: true, q: b.clueEn, opts: [b.en, ...others], a: b.en, say: b.en,
+    fact: `På dansk: ${b.clue} ${b.facts[1]}`, reveal: { horse: b.look }, card: id };
 }
 
-// ---------- Kapitel 2: Aftegn og hestefamilien ----------
-const FAMILY = [
-  { t: 'choice', q: 'Hvad kalder man en hun-hest?', opts: ['Hoppe', 'Hingst', 'Vallak', 'Plag'], a: 'Hoppe', fact: 'En voksen hun-hest hedder en hoppe. På engelsk: mare.', say: 'mare' },
-  { t: 'choice', q: 'Hvad kalder man en han-hest, der kan blive far til føl?', opts: ['Hingst', 'Hoppe', 'Vallak', 'Føl'], a: 'Hingst', fact: 'En hingst kan blive far. På engelsk: stallion.', say: 'stallion' },
-  { t: 'choice', q: 'Hvad kalder man en han-hest, der er kastreret?', opts: ['Vallak', 'Hingst', 'Hoppe', 'Pony'], a: 'Vallak', fact: 'Vallakker er ofte roligere end hingste. På engelsk: gelding.', say: 'gelding' },
-  { t: 'match', q: 'Par de danske ord med de engelske', pairs: [['Hingst', 'stallion'], ['Hoppe', 'mare'], ['Vallak', 'gelding'], ['Føl', 'foal']], fact: 'Nu kender du hele hestefamilien på engelsk!' },
-  typeQ('føl', ['foal'], 'Et føl hedder foal på engelsk. Udtales næsten som "foul".', { emoji: '🐴🍼' }),
-  listenQ('mare', ['mare', 'stallion', 'gelding', 'foal'], 'Du hørte "mare". Det betyder hoppe.'),
-  { t: 'tf', q: 'Under et hvidt aftegn er huden lyserød.', a: true, fact: 'Hvide aftegn har lyserød hud under. Resten af hesten har som regel mørk hud.' },
-  { t: 'choice', q: 'Hvorfor skriver man hestens aftegn ind i hestepasset?', opts: ['Så man kan genkende hesten', 'Så hesten bliver hurtigere', 'Fordi det er pænt', 'For at vælge det rigtige foder'], a: 'Så man kan genkende hesten', fact: 'Alle heste i EU skal have et pas. Farve og aftegn bruges til at genkende hesten.' },
-  { t: 'choice', q: 'Hvor gammelt er et føl cirka, når det bliver taget fra sin mor?', opts: ['Ca. et halvt år', 'Ca. 1 uge', 'Ca. 5 år', 'Ca. 1 dag'], a: 'Ca. et halvt år', fact: 'Føl drikker mælk hos mor i omkring et halvt år. Det kaldes at fravænne føllet.' }
-];
-function chMarks() {
-  const qs = ['stjerne', 'blis', 'snip'].map(headQ);
-  qs.push(legQ(pick(['sokker', 'strømper'], 1)[0]));
-  qs.push(typeQ('blis', ['blaze'], MARKS.blis.fact, { head: { coat: 'fuks', marking: 'blis' } }));
-  qs.push(...pick(FAMILY, 7));
-  return qs;
+const PLAN = ['da2en', 'da2en', 'da2en', 'en2da', 'en2da', 'listen', 'type', 'type', 'match', 'sentence', 'sentence', 'tf'];
+function buildFrom(key) {
+  const c = CONTENT[key];
+  let plan = [...PLAN];
+  if (c.order) plan[2] = 'order';
+  if (c.breeds) plan = ['reading', 'reading', 'reading', 'da2en', 'da2en', 'en2da', 'listen', 'type', 'match', 'sentence', 'sentence', 'tf'];
+  const words = shuffle(c.words); let wi = 0;
+  const sents = shuffle(c.sentences); let si = 0;
+  const reads = c.breeds ? shuffle(c.breeds) : []; let ri = 0;
+  return plan.map(t => {
+    if (t === 'match') return matchQ(c.words);
+    if (t === 'sentence') return sentenceQ(sents[si++ % sents.length], c.words);
+    if (t === 'tf') return tfQ(pick(c.tf, 1)[0]);
+    if (t === 'order') return { t: 'order', q: c.order.q, items: c.order.items, fact: c.order.fact };
+    if (t === 'reading') return readingQ(reads[ri++], c.breeds);
+    return MAKE[t](words[wi++ % words.length], c.words);
+  });
 }
 
-// ---------- Kapitel 3: Strigling ----------
-const GROOM = [
-  { t: 'choice', q: 'Hvilken børste bruger du FØRST for at løsne snavs og hår?', vis: { emoji: '🧼🐴' }, opts: ['Gummistriglen', 'Karden', 'Svampen', 'Mankekammen'], a: 'Gummistriglen', fact: 'Gummistriglen løsner snavs og døde hår. Bagefter børster du det væk med karden. På engelsk: curry comb.', say: 'curry comb' },
-  { t: 'choice', q: 'Hvordan bruger du gummistriglen?', opts: ['I små cirkler', 'Kun nedad', 'Hårdt på tværs', 'Kun på benene'], a: 'I små cirkler', fact: 'Små cirkler løsner snavset fra pelsen. Det er også rart for hesten, som massage.' },
-  { t: 'choice', q: 'Hvilken vej børster du med karden?', opts: ['I hårets retning', 'Mod hårene', 'I cirkler', 'Op og ned'], a: 'I hårets retning', fact: 'Med karden børster du i hårets retning, så pelsen bliver glat og blank. På engelsk: body brush.', say: 'body brush' },
-  { t: 'choice', q: 'Hvad bruger du til at rense hovene?', opts: ['Hovkradser', 'Karde', 'Svamp', 'Mankekam'], a: 'Hovkradser', fact: 'Med hovkradseren fjerner du jord og sten fra hovene. På engelsk: hoof pick.', say: 'hoof pick' },
-  { t: 'choice', q: 'Hvilken vej kradser du hoven ren?', opts: ['Fra hælen mod tåen', 'Fra tåen mod hælen', 'Fra side til side', 'Det er lige meget'], a: 'Fra hælen mod tåen', fact: 'Du kradser fra hælen mod tåen, væk fra dig selv. Så rammer du ikke strålen.' },
-  { t: 'choice', q: 'Hvilken blød del under hoven skal du være forsigtig med?', opts: ['Strålen', 'Hovvæggen', 'Koden', 'Kastanjen'], a: 'Strålen', fact: 'Strålen er den bløde trekant under hoven. Den virker som støddæmper. På engelsk: frog.', say: 'frog' },
-  { t: 'choice', q: 'Hvor må du IKKE bruge gummistriglen?', opts: ['På hovedet og underbenene', 'På halsen', 'På ryggen', 'På bagparten'], a: 'På hovedet og underbenene', fact: 'Hovedet og underbenene har knogler lige under huden. Her bruger du en blød børste.' },
-  { t: 'choice', q: 'Hvad bruger du svampen til?', vis: { emoji: '🧽' }, opts: ['Øjne, næsebor og mule', 'Hovene', 'Halen', 'Sadlen'], a: 'Øjne, næsebor og mule', fact: 'Med en fugtig svamp tørrer du forsigtigt øjne og næsebor rene. På engelsk: sponge.', say: 'sponge' },
-  { t: 'choice', q: 'Hvorfor rengør du karden på gummistriglen undervejs?', opts: ['Så du ikke børster snavset tilbage', 'Så den lugter godt', 'Så den bliver blødere', 'For at lave lyd'], a: 'Så du ikke børster snavset tilbage', fact: 'Efter et par strøg trækker du karden over striglen. Så bliver karden ren igen.' },
-  { t: 'choice', q: 'Hvilken knude bruger du, når du binder hesten?', opts: ['En sikkerhedsknude', 'En dobbeltknude', 'En sløjfe', 'En stramknude'], a: 'En sikkerhedsknude', fact: 'En sikkerhedsknude kan løsnes med ét hiv, hvis hesten bliver bange.' },
-  { t: 'tf', q: 'Heste klør hinanden ved manken, når de er venner.', a: true, fact: 'Venner står og nusser hinanden ved manken med tænderne. Det kaldes gensidig pleje.' },
-  { t: 'tf', q: 'Når du strigler, skal du også kigge efter sår og buler.', a: true, fact: 'Striglingen er det bedste tidspunkt at tjekke, om hesten har sår, buler eller flåter.' },
-  { t: 'order', q: 'Sæt striglingen i den rigtige rækkefølge', items: ['Bind hesten med en sikkerhedsknude', 'Strigl pelsen i små cirkler', 'Børst med karden i hårets retning', 'Tør øjne og mule med en svamp'], fact: 'Først løsner du snavset, så børster du det væk, og til sidst gør du ansigtet rent.' },
-  { t: 'match', q: 'Par børsterne med de engelske ord', pairs: [['Gummistrigle', 'curry comb'], ['Karde', 'body brush'], ['Hovkradser', 'hoof pick'], ['Svamp', 'sponge']], fact: 'Hele striglekassen hedder grooming kit på engelsk.' },
-  typeQ('svamp', ['sponge'], 'Svamp hedder sponge på engelsk.', { emoji: '🧽' }),
-  listenQ('hoof pick', ['hoof pick', 'curry comb', 'body brush', 'mane comb'], 'Du hørte "hoof pick". Det betyder hovkradser.')
-];
-function chGroom() {
-  const must = GROOM.filter(q => q.t === 'order' || q.t === 'match');
-  return [...must, ...pick(GROOM.filter(q => !must.includes(q)), 10)];
-}
-
-// ---------- Kapitel 4: Udstyr ----------
-const TACK = [
-  { t: 'match', q: 'Par udstyret med de engelske ord', pairs: [['Sadel', 'saddle'], ['Trense', 'bridle'], ['Tøjler', 'reins'], ['Stigbøjle', 'stirrup']], fact: 'Alt hestens udstyr hedder tack på engelsk.' },
-  { t: 'match', q: 'Par mere udstyr med de engelske ord', pairs: [['Grime', 'halter'], ['Træktov', 'lead rope'], ['Dækken', 'rug'], ['Gjord', 'girth']], fact: 'Et dækken kan også hedde blanket på engelsk.' },
-  { t: 'choice', q: 'Hvad holder sadlen fast på hesten?', opts: ['Gjorden', 'Tøjlerne', 'Stigbøjlerne', 'Grimen'], a: 'Gjorden', fact: 'Gjorden går under hestens bug, lige bag forbenene. På engelsk: girth.', say: 'girth' },
-  { t: 'choice', q: 'Hvad lægger man under sadlen?', opts: ['Et underlag', 'Et dækken', 'En grime', 'Et træktov'], a: 'Et underlag', fact: 'Underlaget beskytter ryggen og holder sadlen ren. På engelsk: saddle pad.', say: 'saddle pad' },
-  { t: 'choice', q: 'Hvilken del af trensen ligger i hestens mund?', opts: ['Bidslet', 'Pandebåndet', 'Næsebåndet', 'Nakkestykket'], a: 'Bidslet', fact: 'Bidslet ligger i et mellemrum i munden, hvor hesten ingen tænder har. På engelsk: bit.', say: 'bit' },
-  { t: 'choice', q: 'Hvad sætter du på hesten, når den skal trækkes eller bindes?', opts: ['En grime', 'En sadel', 'Et bidsel', 'En gjord'], a: 'En grime', fact: 'Grimen sidder om hovedet, og træktovet klikkes fast i den. På engelsk: halter.', say: 'halter' },
-  { t: 'choice', q: 'Hvad er et dækken?', opts: ['Et tæppe til hesten', 'En slags sadel', 'Et rum i stalden', 'En børste'], a: 'Et tæppe til hesten', fact: 'Et dækken holder hesten varm og tør. På engelsk: rug.', say: 'rug' },
-  { t: 'choice', q: 'Hvad hedder rummet, hvor sadler og trenser hænger?', opts: ['Sadelrummet', 'Foderrummet', 'Boksen', 'Folden'], a: 'Sadelrummet', fact: 'På engelsk hedder sadelrummet tack room.', say: 'tack room' },
-  { t: 'order', q: 'Sadl hesten op i den rigtige rækkefølge', items: ['Læg underlaget på ryggen', 'Læg sadlen ovenpå', 'Spænd gjorden let', 'Stram gjorden, før du sidder op'], fact: 'Mange heste puster maven op, når gjorden bliver spændt. Derfor strammer du den igen til sidst.' },
-  { t: 'tf', q: 'Du skal altid have ridehjelm på, når du rider.', a: true, fact: 'Ridehjelmen beskytter dit hoved, hvis du falder af. På engelsk: riding helmet.' },
-  typeQ('sadel', ['saddle'], 'Sadel hedder saddle på engelsk.', { emoji: '🏇' }),
-  typeQ('stigbøjle', ['stirrup'], 'Stigbøjle hedder stirrup på engelsk. Det er ét af de svære ord!', { emoji: '🥾' }),
-  listenQ('bridle', ['bridle', 'saddle', 'halter', 'girth'], 'Du hørte "bridle". Det betyder trense.')
-];
-function chTack() {
-  const must = [TACK[0], TACK.find(q => q.t === 'order')];
-  return [...must, ...pick(TACK.filter(q => !must.includes(q)), 10)];
-}
-
-// ---------- Kapitel 5 og 6: Racer ----------
-function chNordic() {
-  const qs = NORDIC.map(id => breedQ(id, NORDIC));
-  qs.push(...pick(['islandsk', 'fjord', 'shetland'], 2).map(id => countryQ(id, ['Island', 'Norge', 'Skotland', 'Danmark', 'Sverige', 'Finland'])));
-  qs.push({ t: 'match', q: 'Par racen med det, den er kendt for', pairs: pick(['islandsk', 'fjord', 'knabstrupper', 'jydsk', 'shetland', 'frederiksborger'], 4).map(id => [BREEDS[id].name, BREEDS[id].tag]), fact: 'Godt gået! Nu kender du de nordiske racer.' });
-  qs.push({ t: 'tf', q: 'En islandsk hest er en pony, fordi den er lille.', a: false, fact: BREEDS.islandsk.facts[2], card: 'islandsk' });
-  qs.push(typeQ('hesterace', ['breed', 'horse breed'], 'En race hedder breed på engelsk.', { emoji: '📋🐴' }));
-  return qs;
-}
-function chWorld() {
-  const qs = pick(WORLD, 7).map(id => breedQ(id, WORLD));
-  const lands = [...new Set(WORLD.map(id => BREEDS[id].land))];
-  qs.push(...pick(WORLD, 2).map(id => countryQ(id, lands)));
-  const used = new Set(); const pairs = [];
-  shuffle(WORLD).forEach(id => { const b = BREEDS[id]; if (pairs.length < 4 && !used.has(b.land)) { used.add(b.land); pairs.push([b.name, b.land]); } });
-  qs.push({ t: 'match', q: 'Par racen med landet, den kommer fra', pairs, fact: 'Heste findes over hele verden, og hvert land har sine egne racer.' });
-  qs.push({ t: 'tf', q: 'Lipizzanerføl er hvide, når de bliver født.', a: false, fact: BREEDS.lipizzaner.facts[1], card: 'lipizzaner' });
-  qs.push(typeQ('engelsk fuldblod', ['thoroughbred'], 'Engelsk fuldblod hedder thoroughbred på engelsk.', { emoji: '🏁' }));
-  return qs;
-}
-
-// ---------- Kapitel 7: Kroppen ----------
-const BODY_TF = [
-  { t: 'tf', q: 'Man måler hestens højde ved manken.', a: true, fact: 'Hestens højde måles fra jorden op til manken, ikke til hovedet.' },
-  { t: 'tf', q: 'Heste har de største øjne af alle dyr, der lever på land.', a: true, fact: 'Hestens øjne er de største af alle landdyr. Den kan se næsten hele vejen rundt.' },
-  { t: 'tf', q: 'En hest kan trække vejret gennem munden.', a: false, fact: 'Heste kan kun trække vejret gennem næsen. Derfor er næseborene så store.' },
-  { t: 'tf', q: 'Hestens knæ svarer til vores knæ.', a: false, fact: 'Hestens knæ på forbenet svarer til dit håndled. Hasen på bagbenet svarer til din ankel.' }
-];
-function chBody() {
-  const qs = pick(Object.keys(PARTS), 8).map(spotQ);
-  const t = pick([['hov', ['hoof']], ['man', ['mane']], ['hale', ['tail']], ['mule', ['muzzle']]], 1)[0];
-  qs.push(typeQ(t[0], t[1], PARTS[t[0] === 'hov' ? 'hov' : t[0]].fact, { spot: t[0] }));
-  qs.push({ t: 'match', q: 'Par kropsdelene med de engelske ord', pairs: pick(['man', 'hov', 'hale', 'pandelok', 'kode', 'manke', 'mule'], 4).map(k => [PARTS[k].name, PARTS[k].en]), fact: 'Flot! Nu kan du forklare en engelsk dyrlæge, hvor det gør ondt.' });
-  qs.push(...pick(BODY_TF, 2));
-  return qs;
-}
-
-// ---------- Kapitel 8: Gangarter og hestesprog ----------
-const GAITS = [
-  { t: 'order', q: 'Sæt gangarterne i rækkefølge fra langsomst til hurtigst', items: ['Skridt', 'Trav', 'Galop'], fact: 'I skridt går hesten ca. 6 km/t, i trav ca. 14 km/t, og i galop 25 km/t eller mere.' },
-  { t: 'choice', q: 'Hvor mange takter har trav?', opts: ['2', '1', '3', '4'], a: '2', fact: 'I trav flytter hesten benene diagonalt: venstre for og højre bag på samme tid. Det giver 2 takter.' },
-  { t: 'choice', q: 'Hvor mange takter har galop?', opts: ['3', '1', '2', '4'], a: '3', fact: 'Galop har 3 takter og et lille svæv, hvor alle fire ben er i luften.' },
-  { t: 'choice', q: 'Hvor mange takter har skridt?', opts: ['4', '1', '2', '3'], a: '4', fact: 'I skridt sætter hesten ét ben ned ad gangen. Det giver 4 takter.' },
-  { t: 'choice', q: 'Hvilken særlig gangart har islandske heste?', opts: ['Tölt', 'Piaffe', 'Galop', 'Skridt'], a: 'Tölt', fact: 'Tölt er en hurtig gangart med 4 takter. Den er så blød, at rytteren næsten ikke hopper.', card: 'islandsk' },
-  { t: 'match', q: 'Par gangarterne med de engelske ord', pairs: [['Skridt', 'walk'], ['Trav', 'trot'], ['Galop', 'canter'], ['Fuld galop', 'gallop']], fact: 'Pas på! Almindelig galop hedder canter. Gallop bruges om rigtig hurtig galop.' },
-  typeQ('trav', ['trot'], 'Trav hedder trot på engelsk.', { emoji: '🐎' }),
-  { t: 'choice', q: 'Hesten lægger ørerne fladt bagud. Hvad betyder det?', vis: { emoji: '😠🐴' }, opts: ['Den er vred eller vil have ro', 'Den er glad', 'Den er søvnig', 'Den er sulten'], a: 'Den er vred eller vil have ro', fact: 'Flade ører er en advarsel. Giv hesten plads.' },
-  { t: 'choice', q: 'Hestens ører peger frem mod noget. Hvad betyder det?', vis: { emoji: '👂🐴' }, opts: ['Den er nysgerrig og opmærksom', 'Den er vred', 'Den sover', 'Den har ondt'], a: 'Den er nysgerrig og opmærksom', fact: 'Hesten peger ørerne mod det, den er interesseret i.' },
-  { t: 'choice', q: 'Hesten slikker og tygger, mens du arbejder med den. Hvad betyder det tit?', opts: ['Den slapper af', 'Den er sulten', 'Den vil bide', 'Den er syg'], a: 'Den slapper af', fact: 'Når hesten slikker og tygger, er den tit afslappet og tænker over noget.' },
-  { t: 'choice', q: 'Hesten løfter overlæben og viser tænderne, efter den har lugtet til noget. Hvad gør den?', opts: ['Den lugter ekstra grundigt', 'Den griner', 'Den vil bide', 'Den har ondt i tænderne'], a: 'Den lugter ekstra grundigt', fact: 'Det hedder flehmen. Hesten bruger et ekstra lugteorgan inde i munden.' },
-  { t: 'choice', q: 'Hvordan går du hen til en hest?', opts: ['Fra siden mod skulderen, mens du taler', 'Stille bagfra', 'Løbende forfra', 'Med armene oppe'], a: 'Fra siden mod skulderen, mens du taler', fact: 'Hesten kan ikke se lige bag sig. Tal til den, så den ved, hvor du er.' },
-  { t: 'choice', q: 'Fra hvilken side leder man normalt en hest?', opts: ['Venstre side', 'Højre side', 'Bagfra', 'Forfra'], a: 'Venstre side', fact: 'Man leder og sidder op fra hestens venstre side. Det er en gammel tradition.' },
-  { t: 'choice', q: 'Hvordan giver du hesten en godbid?', vis: { emoji: '🥕✋' }, opts: ['På en flad hånd', 'Mellem fingrene', 'Med knyttet hånd', 'Kast den på jorden'], a: 'På en flad hånd', fact: 'På en flad hånd kan hesten ikke komme til at bide dig i fingrene.' },
-  { t: 'tf', q: 'Heste kan sove stående.', a: true, fact: 'Heste kan låse benene og døse stående. Men de skal ligge ned for at drømme.' },
-  { t: 'tf', q: 'En hest kan se lige bag sig uden at dreje hovedet.', a: false, fact: 'Hesten har en blind vinkel lige bag sig og lige foran mulen.' }
-];
-function chGaits() {
-  const must = GAITS.filter(q => q.t === 'order' || q.t === 'match');
-  return [...must, ...pick(GAITS.filter(q => !must.includes(q)), 10)];
-}
-
-// ---------- Kapitel 9: Foder og sundhed ----------
-const HEALTH = [
-  { t: 'choice', q: 'Hvad er det vigtigste foder for en hest?', vis: { emoji: '🌾' }, opts: ['Hø og græs', 'Gulerødder', 'Brød', 'Æbler'], a: 'Hø og græs', fact: 'Heste skal tygge hø eller græs det meste af dagen. Gulerødder og æbler er kun godbidder. På engelsk: hay.', say: 'hay' },
-  { t: 'choice', q: 'Hvor meget vand drikker en hest cirka om dagen?', vis: { emoji: '💧' }, opts: ['25-50 liter', '1-2 liter', '5 liter', '300 liter'], a: '25-50 liter', fact: 'En hest drikker 25-50 liter om dagen. Når det er varmt, drikker den endnu mere.' },
-  { t: 'tf', q: 'Heste kan kaste op.', a: false, fact: 'Heste kan ikke kaste op. Derfor er det farligt, hvis de spiser noget forkert.' },
-  { t: 'choice', q: 'Hvad er kolik?', opts: ['Ondt i maven', 'En hesterace', 'En børste', 'En gangart'], a: 'Ondt i maven', fact: 'Kolik er ondt i maven, og det kan være farligt. Ring til dyrlægen, hvis hesten ruller meget eller kigger på maven.' },
-  { t: 'choice', q: 'Hvad må hesten IKKE få?', opts: ['Græs fra plæneklipperen', 'Hø', 'En gulerod', 'Frisk vand'], a: 'Græs fra plæneklipperen', fact: 'Afklippet græs gærer i maven og kan give kolik.' },
-  { t: 'choice', q: 'Hvor tit skal beslagsmeden se til hovene?', opts: ['Hver 6.-8. uge', 'Hver dag', 'Én gang om året', 'Aldrig'], a: 'Hver 6.-8. uge', fact: 'Hoven vokser hele tiden, ligesom dine negle. Beslagsmeden hedder farrier på engelsk.', say: 'farrier' },
-  { t: 'choice', q: 'Hvad er en hests normale temperatur?', opts: ['Ca. 37,5-38 grader', 'Ca. 35 grader', 'Ca. 40 grader', 'Ca. 42 grader'], a: 'Ca. 37,5-38 grader', fact: 'En hest har cirka samme temperatur som et menneske. Over 38,5 grader er feber.' },
-  { t: 'tf', q: 'Hestens tænder bliver ved med at skubbe frem hele livet.', a: true, fact: 'Tænderne slides, når hesten tygger, og skubber hele tiden frem. Derfor skal de tjekkes af en dyrlæge.' },
-  { t: 'choice', q: 'Hvor længe går en hoppe drægtig med sit føl?', opts: ['Ca. 11 måneder', 'Ca. 3 måneder', 'Ca. 2 år', 'Ca. 6 uger'], a: 'Ca. 11 måneder', fact: 'En hoppe er drægtig i cirka 11 måneder, lidt længere end et menneske.' },
-  { t: 'choice', q: 'Hvornår kan et nyfødt føl stå op?', opts: ['Inden for ca. 1 time', 'Efter 1 uge', 'Efter 1 måned', 'Efter 1 dag'], a: 'Inden for ca. 1 time', fact: 'Føl skal hurtigt kunne følge med flokken. De står op inden for den første time.' },
-  { t: 'choice', q: 'Hvor mange timer sover en hest cirka i døgnet?', opts: ['Ca. 3 timer', 'Ca. 8 timer', 'Ca. 12 timer', 'Ca. 20 timer'], a: 'Ca. 3 timer', fact: 'Heste sover kun ca. 3 timer i døgnet, delt op i små lure.' },
-  { t: 'tf', q: 'Væddeløbsheste har officielt fødselsdag den 1. januar.', a: true, fact: 'Uanset hvornår de er født, bliver de et år ældre den 1. januar. Det gør det nemt at holde løb for heste i samme alder.' },
-  typeQ('dyrlæge', ['vet', 'veterinarian'], 'Dyrlæge hedder vet eller veterinarian på engelsk.', { emoji: '🩺' }),
-  typeQ('hø', ['hay'], 'Hø hedder hay på engelsk.', { emoji: '🌾' }),
-  listenQ('farrier', ['farrier', 'feather', 'father', 'fetlock'], 'Du hørte "farrier". Det betyder beslagsmed.')
-];
-function chHealth() { return pick(HEALTH, 12); }
-
-// ---------- Kapitel 10: Hesteeksperten ----------
-const EXPERT = [
-  typeQ('hovkradser', ['hoof pick'], 'Hovkradser hedder hoof pick på engelsk.', { emoji: '🪝' }),
-  typeQ('beslagsmed', ['farrier'], 'Beslagsmed hedder farrier på engelsk.', { emoji: '🔨' }),
-  typeQ('manke', ['withers'], PARTS.manke.fact, { spot: 'manke' }),
-  typeQ('grime', ['halter'], 'Grime hedder halter på engelsk.', { emoji: '🪢' }),
-  typeQ('gjord', ['girth'], 'Gjord hedder girth på engelsk.', { emoji: '🏇' }),
-  { t: 'choice', q: 'Hvad kalder man de lange hår på underbenene hos fx frieser og shire?', opts: ['Behæng', 'Pandelok', 'Man', 'Kastanjer'], a: 'Behæng', fact: 'Behæng hedder feathers på engelsk.', say: 'feathers' },
-  { t: 'choice', q: 'Hvad hedder et hoppeføl på engelsk?', opts: ['filly', 'colt', 'mare', 'pony'], a: 'filly', fact: 'Et ungt hoppeføl hedder filly, og et ungt hingsteføl hedder colt.', say: 'filly' },
-  { t: 'choice', q: 'Hvor høj må en pony højst være i Danmark?', opts: ['148 cm', '120 cm', '135 cm', '160 cm'], a: '148 cm', fact: 'En pony er højst 148 cm ved manken. Er den højere, kaldes den en hest.' },
-  { t: 'choice', q: 'I England måler man heste i en særlig enhed. Hvad hedder den?', opts: ['hands', 'feet', 'paws', 'legs'], a: 'hands', fact: '1 hand er ca. 10 cm. En hest på 16 hands er ca. 1,63 m høj.', say: 'hands' }
-];
+// ---------- Hesteeksperten ----------
+const EXPERT_WORDS = ['filly', 'colt', 'farrier', 'withers', 'fetlock', 'stirrup', 'girth', 'curry comb', 'hoof pick', 'nostril', 'paddock', 'gelding', 'draught horse', 'forelock', 'hock', 'canter', 'halter', 'bridle'];
 function chExpert() {
-  const fromAll = [chColors, chMarks, chGroom, chTack, chNordic, chWorld, chBody, chGaits, chHealth]
-    .flatMap(f => pick(f().filter(q => q.t !== 'match' && q.t !== 'order'), 1));
-  return [...fromAll, ...pick(EXPERT, 6)];
+  const all = Object.values(CONTENT).flatMap(c => c.words);
+  const hard = EXPERT_WORDS.map(en => all.find(w => w.en === en)).filter(Boolean);
+  const mixed = Object.keys(CONTENT).flatMap(k => pick(buildFrom(k).filter(q => q.t !== 'match' && q.t !== 'type'), 1));
+  return [...mixed, ...pick(hard, 6).map(w => MAKE.type(w))];
 }
 
 const CHAPTERS = [
-  { id: 1, name: 'Hestens farver', icon: '🎨', lvl: 1, build: chColors, desc: 'Fuks, brun, skimmel og alle de andre' },
-  { id: 2, name: 'Aftegn og hestefamilien', icon: '⭐', lvl: 1, build: chMarks, desc: 'Stjerne, blis, hingst og hoppe' },
-  { id: 3, name: 'Strigling', icon: '🧽', lvl: 1, build: chGroom, desc: 'Børster, hovkradser og den rigtige rækkefølge' },
-  { id: 4, name: 'Sadel og trense', icon: '🏇', lvl: 2, build: chTack, desc: 'Udstyret og hvad det hedder på engelsk' },
-  { id: 5, name: 'Nordiske racer', icon: '🇩🇰', lvl: 2, build: chNordic, desc: 'Frederiksborger, fjordhest, islænder og flere' },
-  { id: 6, name: 'Racer fra hele verden', icon: '🌍', lvl: 2, build: chWorld, desc: 'Fra den lille falabella til den kæmpe shire' },
-  { id: 7, name: 'Hestens krop', icon: '🦴', lvl: 2, build: chBody, desc: 'Find manken, koden og hasen' },
-  { id: 8, name: 'Gangarter og hestesprog', icon: '💬', lvl: 3, build: chGaits, desc: 'Tölt, takter og hvad ørerne siger' },
-  { id: 9, name: 'Foder og sundhed', icon: '🥕', lvl: 3, build: chHealth, desc: 'Hø, vand, dyrlæge og beslagsmed' },
+  { id: 1, name: 'Hestens farver', icon: '🎨', lvl: 1, build: () => buildFrom('colors'), desc: 'chestnut, bay, grey og alle de andre' },
+  { id: 2, name: 'Aftegn og hestefamilien', icon: '⭐', lvl: 1, build: () => buildFrom('marks'), desc: 'star, blaze, stallion og mare' },
+  { id: 3, name: 'Strigling', icon: '🧽', lvl: 1, build: () => buildFrom('groom'), desc: 'curry comb, hoof pick og sponge' },
+  { id: 4, name: 'Sadel og trense', icon: '🏇', lvl: 2, build: () => buildFrom('tack'), desc: 'saddle, bridle, reins og stirrup' },
+  { id: 5, name: 'Nordiske racer', icon: '🇩🇰', lvl: 2, build: () => buildFrom('nordic'), desc: 'Læs om racer og lande på engelsk' },
+  { id: 6, name: 'Racer fra hele verden', icon: '🌍', lvl: 2, build: () => buildFrom('world'), desc: 'Fra Thoroughbred til Falabella' },
+  { id: 7, name: 'Hestens krop', icon: '🦴', lvl: 2, build: () => buildFrom('body'), desc: 'mane, withers, fetlock og hoof' },
+  { id: 8, name: 'Gangarter og hestesprog', icon: '💬', lvl: 3, build: () => buildFrom('gaits'), desc: 'walk, trot, canter og følelser' },
+  { id: 9, name: 'Foder og sundhed', icon: '🥕', lvl: 3, build: () => buildFrom('health'), desc: 'hay, vet, farrier og paddock' },
   { id: 10, name: 'Hesteeksperten', icon: '🏆', lvl: 3, build: chExpert, desc: 'Den svære blandede finale' }
 ];
 const LVL = {
@@ -690,7 +724,7 @@ function renderHome() {
       <div style="display:flex; gap:12px; align-items:center;">
         <div style="width:46%; flex:none;">${horseSVG(P.horse)}</div>
         <div style="flex:1; min-width:0;">
-          <div class="label">Alt om heste</div>
+          <div class="label">Heste-engelsk</div>
           <h1 style="overflow-wrap:anywhere;">${esc(P.horse.name)}</h1>
           <p style="color:var(--muted); font-size:13px; margin-top:2px;">${esc(COATS[P.horse.coat].name)}${P.horse.marking && P.horse.marking !== 'ingen' ? ' med ' + esc(MARKS[P.horse.marking].name.toLowerCase()) : ''}</p>
           <button class="btn-small" id="edit-horse" style="margin-top:8px;">✏️ Ret min hest</button>
@@ -768,7 +802,7 @@ function renderCreate(first) {
     document.getElementById('preview').innerHTML = horseSVG(draft);
     const coats = document.getElementById('coats'); coats.innerHTML = '';
     MAIN_COATS.forEach(k => {
-      const b = el(`<button class="swatch opt ${draft.coat === k ? 'sel' : ''}"><i style="background:${COATS[k].body}"></i>${COATS[k].name}</button>`);
+      const b = el(`<button class="swatch opt ${draft.coat === k ? 'sel' : ''}"><i style="background:${COATS[k].body}"></i><span>${COATS[k].name}<br><small style="color:var(--muted); font-weight:500;">${COATS[k].en}</small></span></button>`);
       b.onclick = () => { draft.coat = k; paint(); };
       coats.appendChild(b);
     });
@@ -892,7 +926,7 @@ function visHTML(vis) {
   return '';
 }
 
-const TITLES = { choice: 'Vælg det rigtige svar', tf: 'Rigtigt eller forkert?', type: 'Skriv på engelsk', listen: 'Lyt og vælg', match: 'Find parrene', order: 'Sæt i rækkefølge' };
+const TITLES = { choice: 'Vælg det rigtige svar', tf: 'True or false? Læs på engelsk', type: 'Skriv på engelsk', listen: 'Lyt og vælg', match: 'Find parrene', order: 'Sæt i rækkefølge', sentence: 'Byg sætningen på engelsk' };
 
 function showQ() {
   S.done = false;
@@ -901,8 +935,8 @@ function showQ() {
   document.getElementById('act').innerHTML = '';
   topBar();
   const box = document.getElementById('q');
-  box.innerHTML = `<div class="label" style="margin-bottom:8px;">${TITLES[q.t]}</div>`;
-  ({ choice: qChoice, tf: qTF, type: qType, listen: qListen, match: qMatch, order: qOrder })[q.t](q, box);
+  box.innerHTML = `<div class="label" style="margin-bottom:8px;">${q.read ? 'Læs på engelsk og vælg racen' : TITLES[q.t]}</div>`;
+  ({ choice: qChoice, tf: qTF, type: qType, listen: qListen, match: qMatch, order: qOrder, sentence: qSentence })[q.t](q, box);
 }
 
 function optionGrid(box, options, onPick) {
@@ -926,7 +960,19 @@ function markOptions(g, chosen, right) {
 }
 
 function qChoice(q, box) {
-  box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `<div style="font-size:18px; font-weight:600; margin-bottom:14px;">${esc(q.q)}</div>`);
+  if (q.big) {
+    const big = el(`<div style="text-align:center; margin:8px 0 14px;"><div style="font-size:30px; font-weight:700;">${esc(q.big)}</div><button class="btn-small" style="margin-top:6px;">🔊 Lyt</button></div>`);
+    big.querySelector('button').onclick = () => speak(q.big);
+    box.appendChild(big);
+    setTimeout(() => speak(q.big), 350);
+  }
+  if (q.read) {
+    const rb = el(`<div style="background:#F3EDE1; border-radius:12px; padding:12px; margin-bottom:12px;"><div style="font-size:17px; font-weight:600;">${esc(q.q)}</div><button class="btn-small" style="margin-top:8px;">🔊 Lyt</button></div>`);
+    rb.querySelector('button').onclick = () => speak(q.q);
+    box.appendChild(rb);
+  } else {
+    box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `<div style="font-size:18px; font-weight:600; margin-bottom:14px;">${esc(q.q)}</div>`);
+  }
   optionGrid(box, shuffle(q.opts), (o, b, g) => {
     if (S.done) return;
     markOptions(g, o, q.a);
@@ -934,9 +980,12 @@ function qChoice(q, box) {
   });
 }
 function qTF(q, box) {
-  box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `<div style="font-size:19px; font-weight:600; margin:10px 0 18px;">"${esc(q.q)}"</div>`);
-  const right = q.a ? 'Rigtigt' : 'Forkert';
-  optionGrid(box, ['Rigtigt', 'Forkert'], (o, b, g) => {
+  const st = el(`<div style="background:#F3EDE1; border-radius:12px; padding:14px; margin:6px 0 10px;"><div style="font-size:19px; font-weight:600;">${esc(q.q)}</div><button class="btn-small" style="margin-top:8px;">🔊 Lyt</button></div>`);
+  st.querySelector('button').onclick = () => speak(q.q);
+  box.appendChild(st);
+  box.insertAdjacentHTML('beforeend', `<div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">True = rigtigt · False = forkert</div>`);
+  const right = q.a ? 'True' : 'False';
+  optionGrid(box, ['True', 'False'], (o, b, g) => {
     if (S.done) return;
     markOptions(g, o, right);
     result(o === right, q, right);
@@ -1049,6 +1098,43 @@ function qOrder(q, box) {
   };
 }
 
+function qSentence(q, box) {
+  box.insertAdjacentHTML('beforeend', `<div style="background:#F3EDE1; border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-size:12px; color:var(--muted);">Oversæt:</div>
+      <div style="font-size:18px; font-weight:600;">${esc(q.da)}</div></div>
+    <div id="sel" style="min-height:52px; border-bottom:2px solid var(--line); padding:6px 2px 10px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+    <div id="avail" style="display:flex; flex-wrap:wrap; gap:6px;"></div>`);
+  const words = q.a.split(' ');
+  // Første ord vises med lille bogstav, så det ikke afslører starten (undtagen "I").
+  const chips = shuffle([...words.map((w, n) => (n === 0 && w !== 'I') ? w.toLowerCase() : w), ...q.extra].map((t, i) => ({ t, i })));
+  const chosen = [];
+  const act = document.getElementById('act');
+  act.innerHTML = `<button class="btn-main" id="check" disabled>Tjek svar</button>`;
+  function draw() {
+    const sel = document.getElementById('sel'), av = document.getElementById('avail');
+    sel.innerHTML = ''; av.innerHTML = '';
+    chosen.forEach((c, n) => {
+      const b = el(`<button class="chip opt sel">${esc(c.t)}</button>`);
+      b.onclick = () => { if (S.done) return; chosen.splice(n, 1); draw(); };
+      sel.appendChild(b);
+    });
+    chips.forEach(c => {
+      const used = chosen.includes(c);
+      const b = el(`<button class="chip" style="${used ? 'opacity:.25; pointer-events:none;' : ''}">${esc(c.t)}</button>`);
+      b.onclick = () => { if (S.done) return; chosen.push(c); draw(); };
+      av.appendChild(b);
+    });
+    document.getElementById('check').disabled = chosen.length === 0;
+  }
+  draw();
+  document.getElementById('check').onclick = () => {
+    if (S.done) return;
+    const ok = norm(chosen.map(c => c.t).join(' ')) === norm(q.a);
+    document.querySelectorAll('#sel button').forEach(b => { b.classList.remove('sel'); b.classList.add(ok ? 'good' : 'bad'); b.disabled = true; });
+    result(ok, q, q.a);
+  };
+}
+
 const PRAISE = ['Sådan!', 'Flot klaret!', 'Du er skarp!', 'Helt rigtigt!', 'Super!', 'Godt husket!'];
 function praise() {
   const n = horseName();
@@ -1086,7 +1172,7 @@ function result(ok, q, rightText, misses) {
   }
   fb.style.display = 'block';
   topBar();
-  if (q.say && (q.t === 'type' || ok)) speak(q.say);
+  if (q.say) speak(q.say);
   const last = S.i + 1 >= S.qs.length;
   const out = !S.practice && S.hearts === 0;
   const act = document.getElementById('act');
@@ -1171,7 +1257,10 @@ function selfTest() {
       if (qs.length < 12) errs.push(`${ch.name}: kun ${qs.length} spørgsmål`);
       qs.forEach(q => {
         if (!TITLES[q.t]) errs.push(`${ch.name}: ukendt type ${q.t}`);
-        if ((q.t === 'choice' || q.t === 'listen') && (!q.opts.includes(q.a) || new Set(q.opts).size !== q.opts.length || q.opts.length < 3)) errs.push(`${ch.name}: ${q.q || q.a} -> ${JSON.stringify(q.opts)} / ${q.a}`);
+        if ((q.t === 'choice' || q.t === 'listen') && (!q.opts.includes(q.a) || new Set(q.opts.map(o => o.toLowerCase())).size !== q.opts.length || q.opts.length < 4)) errs.push(`${ch.name}: ${q.q || q.a} -> ${JSON.stringify(q.opts)} / ${q.a}`);
+        if (q.t === 'choice' && !q.read && !q.big && !/på engelsk/.test(q.q)) errs.push(`${ch.name}: dansk spørgsmål uden engelsk: ${q.q}`);
+        if (q.t === 'sentence' && (q.extra.length < 2 || q.extra.some(x => q.a.toLowerCase().split(' ').includes(x.toLowerCase())))) errs.push(`${ch.name}: sætning ${q.a}`);
+        if (q.t === 'match' && q.pairs.length !== 4) errs.push(`${ch.name}: match med ${q.pairs.length} par`);
         if (q.t === 'match' && (q.pairs.length < 3 || new Set(q.pairs.map(p => p[1])).size !== q.pairs.length)) errs.push(`${ch.name}: match ${q.q}`);
         if (q.t === 'type' && !Array.isArray(q.a)) errs.push(`${ch.name}: type ${q.q}`);
         if (q.card && !BREEDS[q.card]) errs.push(`${ch.name}: kort ${q.card}`);
