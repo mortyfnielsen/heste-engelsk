@@ -654,7 +654,7 @@ function chExpert() {
   const all = Object.values(CONTENT).flatMap(c => c.words);
   const hard = EXPERT_WORDS.map(en => all.find(w => w.en === en)).filter(Boolean);
   const mixed = Object.keys(CONTENT).flatMap(k => pick(buildFrom(k).filter(q => q.t !== 'match' && q.t !== 'type'), 1));
-  return [...mixed, ...pick(hard, 6).map(w => MAKE.type(w))];
+  return [...mixed, ...pick(hard, 4).map(w => MAKE.type(w))];
 }
 
 const CHAPTERS = [
@@ -667,7 +667,7 @@ const CHAPTERS = [
   { id: 7, name: 'Hestens krop', icon: '🦴', lvl: 2, build: () => buildFrom('body'), desc: 'mane, withers, fetlock og hoof' },
   { id: 8, name: 'Gangarter og hestesprog', icon: '💬', lvl: 3, build: () => buildFrom('gaits'), desc: 'walk, trot, canter og følelser' },
   { id: 9, name: 'Foder og sundhed', icon: '🥕', lvl: 3, build: () => buildFrom('health'), desc: 'hay, vet, farrier og paddock' },
-  { id: 10, name: 'Hesteeksperten', icon: '🏆', lvl: 3, build: chExpert, desc: 'Den svære blandede finale' }
+  { id: 10, name: 'Hesteeksperten', icon: '🏆', lvl: 3, hearts: 5, build: chExpert, desc: 'Den svære blandede finale' }
 ];
 const LVL = {
   1: { name: 'Begynder', bg: '#D7ECCB', dark: '#28521A' },
@@ -878,7 +878,7 @@ let S = null; // aktiv lektion
 
 function startLesson(ch) {
   touchDay();
-  S = { ch, qs: shuffle(ch.build()), i: 0, xp: 0, hearts: HEARTS, streak: 0, right: 0, answered: 0, wrong: [], newCards: [], practice: false, lvl: ch.lvl };
+  S = { ch, qs: shuffle(ch.build()), i: 0, xp: 0, hearts: ch.hearts || HEARTS, max: ch.hearts || HEARTS, streak: 0, right: 0, answered: 0, wrong: [], newCards: [], practice: false, lvl: ch.lvl };
   renderShell(); showQ();
 }
 function startPractice() {
@@ -911,7 +911,7 @@ function renderShell() {
 }
 function topBar() {
   document.getElementById('bar').style.width = (S.i / S.qs.length * 100) + '%';
-  document.getElementById('hearts').textContent = S.practice ? '❤️ ∞' : '❤️'.repeat(S.hearts) + '🤍'.repeat(HEARTS - S.hearts);
+  document.getElementById('hearts').textContent = S.practice ? '❤️ ∞' : '❤️'.repeat(S.hearts) + '🤍'.repeat(S.max - S.hearts);
   document.getElementById('xp').textContent = S.xp;
   document.getElementById('streak').textContent = S.streak;
   document.getElementById('num').textContent = Math.min(S.i + 1, S.qs.length);
@@ -1010,7 +1010,7 @@ function qType(q, box) {
   const ans = q.a[0];
   let hint = '';
   if (S.lvl === 1) hint = `💡 ${ans.replace(/ /g, '').length} bogstaver, starter med "${ans[0]}"`;
-  else if (S.lvl === 2) hint = `💡 ${ans.split(' ').map(w => w.length).join(' + ')} bogstaver`;
+  else hint = `💡 ${ans.split(' ').map(w => w.length).join(' + ')} bogstaver`;
   box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `
     <div style="font-size:18px; font-weight:600; margin-bottom:12px;">${esc(q.q)}</div>
     <input type="text" id="tin" placeholder="Skriv her ..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -1022,11 +1022,14 @@ function qType(q, box) {
   const check = () => {
     if (S.done) return;
     if (!input.value.trim()) { input.focus(); return; }
-    const ok = q.a.some(a => norm(a) === norm(input.value));
+    const exact = q.a.some(a => norm(a) === norm(input.value));
+    // Én forkert, manglende eller ekstra bogstav godkendes i ord på mindst 4 bogstaver.
+    const close = !exact && q.a.find(a => norm(a).length >= 4 && editDistance(norm(a), norm(input.value)) <= 1);
+    const ok = exact || !!close;
     input.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
     input.style.background = ok ? 'var(--green-soft)' : 'var(--red-soft)';
     input.disabled = true;
-    result(ok, q, ans);
+    result(ok, q, ans, 0, close || null);
   };
   document.getElementById('check').onclick = check;
   input.onkeydown = e => { if (e.key === 'Enter') check(); };
@@ -1141,7 +1144,16 @@ function praise() {
   return pick([...PRAISE, `${n} vrinsker af glæde!`, `${n} er stolt af dig!`, `${n} giver dig et mule-kys!`], 1)[0];
 }
 
-function result(ok, q, rightText, misses) {
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+function result(ok, q, rightText, misses, near) {
   // Matchopgaven melder resultat med forsinkelse; spilleren kan være gået videre imens.
   if (!S || S.done || S.qs[S.i] !== q || !document.getElementById('fb')) return;
   S.done = true;
@@ -1156,7 +1168,8 @@ function result(ok, q, rightText, misses) {
     if (q.card && !P.cards.includes(q.card)) { P.cards.push(q.card); S.newCards.push(q.card); extra = `<div class="pop" style="margin-top:8px; background:var(--blue-soft); border-radius:10px; padding:8px 10px; font-weight:600;">🃏 Nyt hestekort: ${esc(BREEDS[q.card].name)}!</div>`; }
     save();
     fb.innerHTML = `<div class="card pop" style="background:var(--green-soft); border-color:#A9CF95;">
-      <div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:17px; color:#23421A;">✅ ${esc(praise())}</b><span style="font-weight:650; color:#3B6A2A;">+${pts} XP</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:17px; color:#23421A;">✅ ${near ? 'Næsten helt rigtigt!' : esc(praise())}</b><span style="font-weight:650; color:#3B6A2A;">+${pts} XP</span></div>
+      ${near ? `<div style="font-size:15px; color:#23421A; margin-top:4px;">Det staves: <b style="font-size:17px; letter-spacing:.5px;">${esc(near)}</b></div>` : ''}
       ${misses ? `<div style="font-size:13px; color:#3B6A2A; margin-top:2px;">Du lavede ${misses} fejl undervejs, men det tæller ikke.</div>` : ''}
       ${extra}${factHTML(q)}</div>`;
   } else {
@@ -1194,7 +1207,7 @@ function endLesson(failed) {
   if (!failed && !S.practice) {
     stars = 1;
     if (acc >= 75) stars = 2;
-    if (acc >= 90 && S.hearts >= HEARTS - 1) stars = 3;
+    if (acc >= 90 && S.hearts >= S.max - 1) stars = 3;
     const before = P.stars[S.ch.id] || 0;
     if (before === 0 && S.ch.id < CHAPTERS.length) unlockedNext = CHAPTERS[S.ch.id];
     if (stars > before) P.stars[S.ch.id] = stars;
@@ -1221,7 +1234,7 @@ function endLesson(failed) {
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px;">
         <div class="stat" style="background:var(--gold-soft);"><div class="k">XP</div><div class="v">${failed ? 0 : S.xp}</div></div>
         <div class="stat" style="background:var(--green-soft);"><div class="k">Rigtige</div><div class="v">${acc}%</div></div>
-        <div class="stat" style="background:var(--red-soft);"><div class="k">Hjerter</div><div class="v">${S.practice ? '∞' : S.hearts + '/' + HEARTS}</div></div>
+        <div class="stat" style="background:var(--red-soft);"><div class="k">Hjerter</div><div class="v">${S.practice ? '∞' : S.hearts + '/' + S.max}</div></div>
       </div>
       ${S.wrong.length ? `<div style="text-align:left; margin-bottom:14px;"><div class="label" style="margin-bottom:6px;">Det kan du øve mere på</div>${S.wrong.map(w => `<div class="fact" style="margin-top:6px;"><b>${esc(w.q || TITLES[w.t])}</b><br>${esc(w.fact || '')}</div>`).join('')}</div>` : ''}
       <div class="grid2">
