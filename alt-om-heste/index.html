@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6B8E4E">
+<meta name="apple-mobile-web-app-title" content="Alt om heste">
+<meta name="color-scheme" content="light">
+<title>Alt om heste</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐴</text></svg>">
+<style>
+  :root {
+    --bg: #F7F2E8;
+    --card: #FFFFFF;
+    --ink: #2D2620;
+    --muted: #6E6357;
+    --line: rgba(45,38,32,0.14);
+    --green: #4E7D3A;
+    --green-soft: #E3F0D9;
+    --red: #B23A3A;
+    --red-soft: #F9E1DF;
+    --gold: #C98A1B;
+    --gold-soft: #FBEFD5;
+    --blue: #2F6C9E;
+    --blue-soft: #DDEBF6;
+    --brown: #7A4A2A;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    overscroll-behavior: none;
+    min-height: 100vh; min-height: 100dvh;
+  }
+  body { padding: 12px 16px 28px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1, h2, h3 { margin: 0; font-weight: 650; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 21px; }
+  h3 { font-size: 15px; }
+  p { margin: 0; }
+  button {
+    font-family: inherit; font-size: 15px; font-weight: 550;
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; min-height: 46px; cursor: pointer;
+    transition: transform .08s, background .15s, border-color .15s;
+    box-shadow: 0 2px 0 rgba(45,38,32,0.10);
+  }
+  button:active:not(:disabled) { transform: translateY(1px) scale(.985); box-shadow: none; }
+  button:disabled { cursor: default; }
+  .btn-main { background: var(--green); color: #fff; border: none; width: 100%; font-size: 16px; padding: 15px; box-shadow: 0 3px 0 #345A25; }
+  .btn-main.red { background: var(--red); box-shadow: 0 3px 0 #7E2525; }
+  .btn-main:disabled { background: #D8D2C6; color: #8A8175; box-shadow: none; }
+  .btn-small { min-height: 0; padding: 6px 10px; font-size: 13px; }
+  input[type="text"] {
+    font-family: inherit; font-size: 17px;
+    background: #fff; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 14px; width: 100%; -webkit-appearance: none;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .pill { background: #EFE7D8; border-radius: 999px; padding: 5px 11px; font-size: 13px; white-space: nowrap; font-weight: 550; }
+  .label { font-size: 12px; letter-spacing: .6px; color: var(--muted); font-weight: 650; text-transform: uppercase; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid1 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .stat { border-radius: 12px; padding: 9px 6px; text-align: center; }
+  .stat .k { font-size: 11px; font-weight: 600; }
+  .stat .v { font-size: 19px; font-weight: 700; }
+  .opt.good { background: var(--green-soft) !important; border-color: var(--green) !important; color: #23421A !important; }
+  .opt.bad { background: var(--red-soft) !important; border-color: var(--red) !important; color: #5A1A1A !important; }
+  .opt.sel { background: var(--blue-soft) !important; border-color: var(--blue) !important; }
+  .opt.done { opacity: .45; }
+  .chip { min-height: 0; padding: 9px 12px; font-size: 15px; }
+  .horse-svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .fact { background: #FFF8E6; border: 1px solid #EED9A6; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 10px; }
+  .swatch { width: 100%; text-align: left; display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 0; font-size: 14px; }
+  .swatch i { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); flex: none; }
+  .chapter { width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; }
+  .bcard { padding: 8px; text-align: left; display: block; width: 100%; }
+  .modal-back { position: fixed; inset: 0; background: rgba(30,24,18,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal { max-width: 460px; width: 100%; max-height: 90vh; overflow: auto; }
+  @keyframes pulse { 0% { r: 8; opacity: 1; } 100% { r: 16; opacity: 0; } }
+  .pulse { animation: pulse 1.2s ease-out infinite; }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .pop { animation: pop .3s ease; }
+  @keyframes fall { 0% { transform: translateY(-10vh) rotate(0); } 100% { transform: translateY(110vh) rotate(360deg); } }
+  .confetti { position: fixed; top: 0; font-size: 24px; pointer-events: none; animation: fall linear forwards; z-index: 60; }
+  @media (max-width: 400px) { .grid2.auto { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// =====================================================================
+// FARVER, AFTEGN, KROPSDELE
+// =====================================================================
+const COATS = {
+  fuks:    { name: 'Fuks', en: 'chestnut', body: '#B5582C', mane: '#94431F',
+             fact: 'Fuks er rødbrun. Manen har samme farve eller er lysere, men den er aldrig sort. På engelsk: chestnut.' },
+  brun:    { name: 'Brun', en: 'bay', body: '#7A3F1F', mane: '#1C1816', points: '#1C1816',
+             fact: 'En brun hest har brun krop og ALTID sort man, hale og underben. På engelsk: bay.' },
+  sort:    { name: 'Sort', en: 'black', body: '#2A2422', mane: '#161212',
+             fact: 'En sort hest er sort over det hele, også omkring mulen. På engelsk: black.' },
+  skimmel: { name: 'Skimmel', en: 'grey', body: '#DDDCD6', mane: '#F4F3EF', points: '#A9A69E', dapple: '#BDBAB2',
+             fact: 'Skimler fødes mørke og bliver lysere med årene. Mange ender næsten hvide. På engelsk: grey.' },
+  isabel:  { name: 'Isabel', en: 'palomino', body: '#E0B360', mane: '#F8EFDA',
+             fact: 'Isabel er gylden med hvid eller lys man og hale. På engelsk: palomino.' },
+  blakket: { name: 'Blakket', en: 'dun', body: '#D6BE8A', mane: '#EDE3CA', points: '#5E4C36', stripe: '#4A3A2A',
+             fact: 'Blakket er sandfarvet med en mørk ålestribe ned ad ryggen. Fjordheste er altid blakkede. På engelsk: dun.' },
+  broget:  { name: 'Broget', en: 'pinto', body: '#FBFAF6', mane: '#3A2A20', patch: '#7A3F1F',
+             fact: 'En broget hest har store pletter af hvid og en anden farve. På engelsk: pinto.' },
+  tigret:  { name: 'Tigret', en: 'spotted', body: '#F6F2EA', mane: '#4A3D35', spot: '#2E2622',
+             fact: 'En tigret hest har små prikker, ligesom en leopard. Den danske knabstrupper er kendt for det. På engelsk: spotted.' },
+  lysfuks: { name: 'Fuks med lys man', en: 'chestnut with flaxen mane', body: '#B5582C', mane: '#EFDDB0', hidden: true,
+             fact: 'En fuks kan have lys man og hale. Haflingere og jyske heste ser ofte sådan ud.' }
+};
+const MAIN_COATS = ['fuks', 'brun', 'sort', 'skimmel', 'isabel', 'blakket', 'broget', 'tigret'];
+
+const MARKS = {
+  ingen:   { name: 'Ingen aftegn', en: 'no markings', fact: 'Nogle heste har slet ingen hvide aftegn.' },
+  stjerne: { name: 'Stjerne', en: 'star', fact: 'En stjerne er en hvid plet i panden. På engelsk: star.' },
+  blis:    { name: 'Blis', en: 'blaze', fact: 'En blis er en bred hvid stribe ned ad hele ansigtet. På engelsk: blaze.' },
+  snip:    { name: 'Snip', en: 'snip', fact: 'En snip er en lille hvid plet mellem næseborene. På engelsk: snip.' }
+};
+const LEGMARKS = {
+  ingen:    { name: 'Ingen' },
+  sokker:   { name: 'Hvide sokker', en: 'socks', fact: 'Sokker er hvide aftegn, der går op til koden. På engelsk: socks.' },
+  strømper: { name: 'Hvide strømper', en: 'stockings', fact: 'Strømper er hvide aftegn, der går højt op ad benet, næsten til knæet. På engelsk: stockings.' }
+};
+
+const PARTS = {
+  pandelok: { name: 'Pandelok', en: 'forelock', x: 231, y: 30, fact: 'Pandelokken er den del af manen, der hænger ned i panden. På engelsk: forelock.' },
+  man:      { name: 'Man', en: 'mane', x: 195, y: 50, fact: 'Manen er de lange hår på halsen. På engelsk: mane.' },
+  manke:    { name: 'Manke', en: 'withers', x: 176, y: 80, fact: 'Manken er det højeste punkt på ryggen, lige hvor halsen slutter. Her måler man hestens højde. På engelsk: withers.' },
+  ryg:      { name: 'Ryg', en: 'back', x: 138, y: 74, fact: 'Ryggen er der, hvor sadlen ligger. På engelsk: back.' },
+  kryds:    { name: 'Kryds', en: 'croup', x: 88, y: 83, fact: 'Krydset er toppen af bagparten, lige foran halen. På engelsk: croup.' },
+  hale:     { name: 'Hale', en: 'tail', x: 53, y: 150, fact: 'Hesten bruger halen til at vifte fluer væk. På engelsk: tail.' },
+  bov:      { name: 'Bov', en: 'shoulder', x: 194, y: 104, fact: 'Boven er hestens skulder. På engelsk: shoulder.' },
+  bug:      { name: 'Bug', en: 'belly', x: 140, y: 138, fact: 'Bugen er undersiden af hesten. På engelsk: belly.' },
+  knae:     { name: 'Knæ', en: 'knee', x: 200, y: 160, fact: 'Hestens knæ sidder på forbenet og svarer faktisk til dit håndled! På engelsk: knee.' },
+  kode:     { name: 'Kode', en: 'fetlock', x: 200, y: 186, fact: 'Koden er leddet lige over hoven. På engelsk: fetlock.' },
+  hov:      { name: 'Hov', en: 'hoof', x: 200, y: 200, fact: 'Hoven er lavet af keratin, det samme stof som dine negle. På engelsk: hoof.' },
+  hase:     { name: 'Hase', en: 'hock', x: 97, y: 158, fact: 'Hasen er leddet midt på bagbenet. Den svarer til din ankel. På engelsk: hock.' },
+  mule:     { name: 'Mule', en: 'muzzle', x: 265, y: 67, fact: 'Mulen er hestens næse og mund. Den er blød som fløjl. På engelsk: muzzle.' }
+};
+
+// =====================================================================
+// HESTERACER
+// =====================================================================
+const BREEDS = {
+  islandsk: { name: 'Islandsk hest', en: 'Icelandic horse', land: 'Island', tag: 'Tölt og pass',
+    look: { coat: 'fuks', maneColor: '#E9D7AE', longMane: true },
+    clue: 'Den har to ekstra gangarter, der hedder tölt og pass.',
+    facts: ['Den har op til fem gangarter: skridt, trav, galop, tölt og pass.', 'Hvis en islandsk hest forlader Island, må den aldrig komme tilbage.', 'Den er lille, men på Island kalder man den altid en hest og aldrig en pony.'] },
+  fjord: { name: 'Fjordhest', en: 'Fjord horse', land: 'Norge', tag: 'Altid blakket',
+    look: { coat: 'blakket', shortMane: true },
+    clue: 'Den er altid blakket, og manen klippes kort, så den mørke stribe i midten står op.',
+    facts: ['Den er altid blakket med en mørk ålestribe ned ad ryggen.', 'Manen er lys yderst og mørk i midten.', 'Den er en af verdens ældste racer, og vikingerne brugte dens forfædre.'] },
+  frederiksborger: { name: 'Frederiksborger', en: 'Frederiksborg horse', land: 'Danmark', tag: 'Ældste danske race',
+    look: { coat: 'fuks', marking: 'blis' },
+    clue: 'Danmarks ældste hesterace. Kong Frederik 2. startede avlen i 1562.',
+    facts: ['Den er Danmarks ældste hesterace.', 'Avlen startede ved Frederiksborg Slot i Hillerød i 1562.', 'De fleste frederiksborgere er fuks.'] },
+  knabstrupper: { name: 'Knabstrupper', en: 'Knabstrupper', land: 'Danmark', tag: 'Prikker over det hele',
+    look: { coat: 'tigret' },
+    clue: 'En dansk race, der tit har små prikker over hele kroppen.',
+    facts: ['Den stammer fra gården Knabstrup på Sjælland.', 'Mange er tigrede, med prikker ligesom en leopard.', 'Racen startede omkring 1812 med en plettet hoppe.'] },
+  jydsk: { name: 'Jydsk hest', en: 'Jutland horse', land: 'Danmark', tag: 'Stærk trækhest',
+    look: { coat: 'lysfuks', feather: true, heavy: true },
+    clue: 'En stor og stærk dansk trækhest. Bryggeriet Carlsberg bruger den til at trække ølvogne.',
+    facts: ['Den er en tung trækhest, bygget til at trække vogne og plove.', 'De fleste er fuks med lys man og hale.', 'Bryggeriet Carlsberg bruger jyske heste til at trække ølvogne.'] },
+  shetland: { name: 'Shetlandspony', en: 'Shetland pony', land: 'Skotland', tag: 'Lille og stærk pony',
+    look: { coat: 'broget', small: true },
+    clue: 'En lille, stærk pony fra øerne nord for Skotland.',
+    facts: ['Den kommer fra Shetlandsøerne nord for Skotland.', 'Den er højst ca. 107 cm ved manken.', 'Den er meget stærk i forhold til sin størrelse.'] },
+  varmblod: { name: 'Dansk varmblod', en: 'Danish warmblood', land: 'Danmark', tag: 'Dressur og spring',
+    look: { coat: 'brun', marking: 'stjerne', legs: 'sokker' },
+    clue: 'En dansk sportshest, der er blandt verdens bedste til dressur og spring.',
+    facts: ['Den er avlet til ridesport som dressur og spring.', 'Den er kendt over hele verden som dressurhest.', 'Den er ofte mellem 1,65 og 1,75 m høj ved manken.'] },
+  arab: { name: 'Arabisk fuldblod', en: 'Arabian', land: 'Den Arabiske Halvø', tag: 'Indbuet hoved',
+    look: { coat: 'skimmel' },
+    clue: 'En af verdens ældste racer. Den har et indbuet hoved og bærer halen højt.',
+    facts: ['Den er en af verdens ældste hesteracer.', 'Den har et indbuet hoved og store næsebor.', 'Den er god til at løbe langt, fx i distanceridning.'] },
+  fuldblod: { name: 'Engelsk fuldblod', en: 'Thoroughbred', land: 'England', tag: 'Væddeløb',
+    look: { coat: 'brun', marking: 'blis' },
+    clue: 'Verdens mest kendte væddeløbshest. Alle stammer fra tre hingste fra omkring år 1700.',
+    facts: ['Den bruges til galopløb og kan løbe op mod 70 km/t.', 'Alle engelske fuldblod stammer fra tre bestemte hingste.', 'På engelsk hedder den thoroughbred.'] },
+  frieser: { name: 'Frieser', en: 'Friesian', land: 'Holland', tag: 'Sort med behæng',
+    look: { coat: 'sort', longMane: true, feather: true },
+    clue: 'Den er næsten altid sort og har lang man og lange hår på underbenene, som kaldes behæng.',
+    facts: ['Den kommer fra Friesland i Holland.', 'Den er næsten altid helt sort.', 'De lange hår på underbenene kaldes behæng.'] },
+  haflinger: { name: 'Haflinger', en: 'Haflinger', land: 'Østrig', tag: 'Fuks med lys man',
+    look: { coat: 'lysfuks' },
+    clue: 'Den er altid fuks med lys man og hale og kommer fra bjergene i Østrig og Norditalien.',
+    facts: ['Den kommer fra Alperne i Østrig og Norditalien.', 'Den er altid fuks med lys man og hale.', 'Den er rolig og god til børn.'] },
+  shire: { name: 'Shire', en: 'Shire horse', land: 'England', tag: 'Kæmpe trækhest',
+    look: { coat: 'sort', marking: 'blis', legs: 'strømper', feather: true, heavy: true },
+    clue: 'En af verdens største hesteracer. Mange bliver over 1,75 m høje ved manken.',
+    facts: ['Den er en af verdens største og tungeste heste.', 'Den kan veje over 1.000 kg.', 'Den blev brugt til at trække tunge vogne og plove.'] },
+  lipizzaner: { name: 'Lipizzaner', en: 'Lipizzaner', land: 'Slovenien', tag: 'Fødes mørk, bliver hvid',
+    look: { coat: 'skimmel' },
+    clue: 'Føllene fødes mørke og bliver hvide med alderen. Den er kendt fra Den Spanske Rideskole i Wien.',
+    facts: ['Racen kommer fra stutteriet Lipica i Slovenien.', 'Føllene fødes mørke og bliver hvide, når de bliver ældre.', 'De optræder på Den Spanske Rideskole i Wien.'] },
+  falabella: { name: 'Falabella', en: 'Falabella', land: 'Argentina', tag: 'Minihest',
+    look: { coat: 'sort', small: true },
+    clue: 'En af verdens mindste heste. Den bliver tit under 85 cm høj.',
+    facts: ['Den kommer fra Argentina.', 'Den kan være på størrelse med en stor hund.', 'Selvom den er så lille, regnes den som en minihest og ikke en pony.'] },
+  akhalteke: { name: 'Akhal-Teke', en: 'Akhal-Teke', land: 'Turkmenistan', tag: 'Skinner som metal',
+    look: { coat: 'isabel', shine: true },
+    clue: 'Dens pels kan skinne som metal i solen.',
+    facts: ['Den kommer fra Turkmenistan i Centralasien.', 'Pelsen kan have en metallisk glans.', 'Den er slank og kan klare lange ture i ørkenen.'] },
+  mustang: { name: 'Mustang', en: 'Mustang', land: 'USA', tag: 'Lever vildt',
+    look: { coat: 'brun' },
+    clue: 'Heste, der lever frit i naturen i det vestlige USA.',
+    facts: ['Mustangs lever vildt i det vestlige USA.', 'De stammer fra heste, som spanierne tog med til Amerika.', 'De lever i flokke.'] },
+  quarter: { name: 'Quarter horse', en: 'American Quarter Horse', land: 'USA', tag: 'Hurtigst på 400 m',
+    look: { coat: 'fuks', marking: 'blis' },
+    clue: 'Verdens hurtigste hest over en kvart mil, ca. 400 meter. Cowboys bruger den meget.',
+    facts: ['Navnet kommer af en kvart mil, ca. 400 meter.', 'Den kan sprinte op mod 88 km/t.', 'Cowboys bruger den til at arbejde med køer.'] }
+};
+const NORDIC = ['islandsk', 'fjord', 'frederiksborger', 'knabstrupper', 'jydsk', 'shetland', 'varmblod'];
+const WORLD = ['arab', 'fuldblod', 'frieser', 'haflinger', 'shire', 'lipizzaner', 'falabella', 'akhalteke', 'mustang', 'quarter'];
+
+// =====================================================================
+// HJÆLPERE
+// =====================================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function norm(s) { return String(s).toLowerCase().trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, ''); }
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function horseName() { return (P.horse && P.horse.name) ? P.horse.name : 'din hest'; }
+
+// Fast pseudo-tilfældighed, så prikker og pletter ser ens ud hver gang.
+function rng(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+// =====================================================================
+// HESTETEGNING (SVG)
+// =====================================================================
+let uid = 0;
+const DEFAULT_LOOK = { coat: 'brun', marking: 'stjerne', legs: 'ingen' };
+
+function horseSVG(look, opts = {}) {
+  look = look || DEFAULT_LOOK;
+  const c = COATS[look.coat] || COATS.brun;
+  const id = 'h' + (++uid);
+  const body = c.body;
+  const mane = look.maneColor || c.mane;
+  const lw = look.heavy ? 17 : 13;
+  const hoofDark = '#3F362F', hoofLight = '#C2B196';
+  const legMark = look.legs || 'ingen';
+
+  function leg(x) {
+    let s = `<rect x="${x}" y="118" width="${lw}" height="80" rx="5" fill="${body}"/>`;
+    if (c.points) s += `<rect x="${x}" y="164" width="${lw}" height="34" rx="4" fill="${c.points}"/>`;
+    if (legMark === 'sokker') s += `<rect x="${x}" y="181" width="${lw}" height="17" rx="4" fill="#FFFFFF"/>`;
+    if (legMark === 'strømper') s += `<rect x="${x}" y="158" width="${lw}" height="40" rx="4" fill="#FFFFFF"/>`;
+    if (look.feather) {
+      const fc = legMark !== 'ingen' ? '#FFFFFF' : (c.points || mane);
+      s += `<path d="M${x - 5},199 Q${x + lw / 2},168 ${x + lw + 5},199 Z" fill="${fc}"/>`;
+    }
+    s += `<rect x="${x - 1}" y="195" width="${lw + 2}" height="10" rx="2" fill="${legMark !== 'ingen' ? hoofLight : hoofDark}"/>`;
+    return s;
+  }
+  // De fjerne ben får en mørk maske, så de ser ud til at stå bag hesten.
+  function farLeg(x) {
+    return `<g>${leg(x)}<rect x="${x - 6}" y="118" width="${lw + 12}" height="88" fill="#1a120c" opacity="0.22" mask="url(#${id}m${x})"/></g>
+      <mask id="${id}m${x}"><rect x="${x - 6}" y="118" width="${lw + 12}" height="88" fill="#000"/><g fill="#fff" stroke="#fff">${legShapes(x)}</g></mask>`;
+  }
+  function legShapes(x) {
+    let s = `<rect x="${x}" y="118" width="${lw}" height="80" rx="5"/><rect x="${x - 1}" y="195" width="${lw + 2}" height="10" rx="2"/>`;
+    if (look.feather) s += `<path d="M${x - 5},199 Q${x + lw / 2},168 ${x + lw + 5},199 Z"/>`;
+    return s;
+  }
+
+  const bodyShapes = `
+    <ellipse cx="140" cy="108" rx="72" ry="36"/>
+    <path d="M172,92 C178,62 196,36 216,24 L236,40 C228,56 220,80 214,116 Z"/>
+    <ellipse cx="246" cy="52" rx="30" ry="13" transform="rotate(42 246 52)"/>
+    <circle cx="230" cy="44" r="15"/>`;
+
+  let pattern = '';
+  if (c.dapple) {
+    const r = rng(7);
+    for (let i = 0; i < 26; i++) pattern += `<circle cx="${80 + r() * 125}" cy="${80 + r() * 55}" r="${4 + r() * 4}" fill="${c.dapple}" opacity="0.55"/>`;
+  }
+  if (c.patch) {
+    pattern += `<ellipse cx="112" cy="96" rx="32" ry="24" fill="${c.patch}"/>
+      <ellipse cx="188" cy="66" rx="20" ry="30" fill="${c.patch}" transform="rotate(25 188 66)"/>
+      <ellipse cx="160" cy="132" rx="20" ry="11" fill="${c.patch}"/>
+      <circle cx="232" cy="42" r="13" fill="${c.patch}"/>`;
+  }
+  if (c.spot) {
+    const r = rng(11);
+    for (let i = 0; i < 60; i++) pattern += `<circle cx="${70 + r() * 190}" cy="${25 + r() * 120}" r="${2 + r() * 2.6}" fill="${c.spot}"/>`;
+  }
+  if (look.shine) {
+    pattern += `<rect x="60" y="10" width="220" height="140" fill="url(#${id}shine)"/>`;
+  }
+
+  // Ansigtsaftegn set fra siden.
+  let face = '';
+  const mk = look.marking || 'ingen';
+  if (mk === 'stjerne') face = `<path d="M240,29 l3,4 l-3,4 l-3,-4 Z" fill="#fff"/>`;
+  if (mk === 'blis') face = `<path d="M240,31 L266,59" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+  if (mk === 'snip') face = `<circle cx="268" cy="62" r="2.6" fill="#fff"/>`;
+
+  const tail = look.longMane
+    ? `<path d="M72,90 C46,100 40,150 46,192 C56,198 64,190 62,180 C58,146 62,115 78,100 Z" fill="${mane}"/>`
+    : `<path d="M72,92 C50,100 44,140 50,178 C56,182 63,178 61,170 C58,140 62,115 77,100 Z" fill="${mane}"/>`;
+
+  let maneSvg;
+  if (look.shortMane) {
+    maneSvg = `<path d="M218,23 C198,35 180,62 173,88" stroke="${mane}" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M218,23 C198,35 180,62 173,88" stroke="${c.stripe || '#3a2a20'}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  } else if (look.longMane) {
+    maneSvg = `<path d="M218,22 C196,34 178,62 170,92 L186,100 C192,72 206,46 226,32 Z" fill="${mane}"/>
+      <path d="M218,22 C198,34 180,62 172,90" stroke="${mane}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  } else {
+    maneSvg = `<path d="M218,23 C198,35 180,62 173,88" stroke="${mane}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  }
+  const forelock = `<path d="M224,25 C230,27 234,31 237,37" stroke="${mane}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const stripe = c.stripe ? `<path d="M178,80 C150,72 110,72 76,90" stroke="${c.stripe}" stroke-width="3" fill="none" stroke-linecap="round"/>` : '';
+
+  let spot = '';
+  if (opts.spot && PARTS[opts.spot]) {
+    const p = PARTS[opts.spot];
+    spot = `<circle cx="${p.x}" cy="${p.y}" r="8" fill="none" stroke="#E0245E" stroke-width="3" class="pulse"/>
+      <circle cx="${p.x}" cy="${p.y}" r="8" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#E0245E" stroke="#fff" stroke-width="1.5"/>`;
+  }
+
+  const fl = look.heavy ? 2 : 0;
+  let horse = `
+    ${farLeg(180 - fl)}${farLeg(106 - fl)}
+    ${tail}
+    <g fill="${body}">${bodyShapes}</g>
+    <g clip-path="url(#${id}clip)">${pattern}${stripe}</g>
+    <path d="M221,31 L224,8 L233,28 Z" fill="${c.patch ? c.patch : body}"/>
+    <path d="M223.5,27 L224.5,14 L229,26 Z" fill="#000" opacity="0.18"/>
+    ${maneSvg}${forelock}${face}
+    <circle cx="237" cy="40" r="3" fill="#1A1412"/><circle cx="238" cy="39" r="1" fill="#fff"/>
+    <ellipse cx="264" cy="65" rx="2.4" ry="1.6" fill="#1A1412" opacity="0.7" transform="rotate(42 264 65)"/>
+    ${leg(194 - fl)}${leg(90 - fl)}`;
+  if (look.small) horse = `<g transform="translate(37.5,51.25) scale(0.75)">${horse}</g>`;
+
+  return `<svg class="horse-svg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tegning af en hest">
+    <defs>
+      <linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDEEF6"/><stop offset="1" stop-color="#F4F0E2"/></linearGradient>
+      <linearGradient id="${id}shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0.25" stop-color="#fff" stop-opacity="0"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="${id}clip">${bodyShapes}</clipPath>
+    </defs>
+    <rect width="300" height="220" fill="url(#${id}sky)"/>
+    <ellipse cx="150" cy="214" rx="190" ry="24" fill="#B9D59C"/>
+    ${horse}
+    ${spot}
+  </svg>`;
+}
+
+function headSVG(look) {
+  const c = COATS[look.coat] || COATS.brun;
+  const id = 'f' + (++uid);
+  const mane = look.maneColor || c.mane;
+  let mk = '';
+  if (look.marking === 'stjerne') mk = `<path d="M100,70 L111,84 L100,98 L89,84 Z" fill="#fff"/>`;
+  if (look.marking === 'blis') mk = `<path d="M93,68 L107,68 L112,160 C116,184 116,200 112,210 L88,210 C84,200 84,184 88,160 Z" fill="#fff"/>`;
+  if (look.marking === 'snip') mk = `<ellipse cx="100" cy="186" rx="7" ry="11" fill="#fff"/>`;
+  return `<svg class="horse-svg" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hestehoved set forfra">
+    <defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDEEF6"/><stop offset="1" stop-color="#F4F0E2"/></linearGradient></defs>
+    <rect width="200" height="230" fill="url(#${id}sky)"/>
+    <path d="M66,54 L56,6 L90,36 Z" fill="${c.body}"/><path d="M134,54 L144,6 L110,36 Z" fill="${c.body}"/>
+    <path d="M68,46 L61,16 L82,36 Z" fill="#000" opacity="0.2"/><path d="M132,46 L139,16 L118,36 Z" fill="#000" opacity="0.2"/>
+    <path d="M100,24 C134,24 146,58 140,100 C136,135 128,175 126,195 C122,216 78,216 74,195 C72,175 64,135 60,100 C54,58 66,24 100,24 Z" fill="${c.body}"/>
+    ${mk}
+    <path d="M82,26 C90,44 95,58 100,68 C105,58 110,44 118,26 C106,20 94,20 82,26 Z" fill="${mane}"/>
+    <ellipse cx="66" cy="98" rx="6" ry="9" fill="#1A1412"/><circle cx="67" cy="95" r="1.8" fill="#fff"/>
+    <ellipse cx="134" cy="98" rx="6" ry="9" fill="#1A1412"/><circle cx="135" cy="95" r="1.8" fill="#fff"/>
+    <ellipse cx="86" cy="198" rx="5.5" ry="9" fill="#1A1412" opacity="0.75" transform="rotate(-12 86 198)"/>
+    <ellipse cx="114" cy="198" rx="5.5" ry="9" fill="#1A1412" opacity="0.75" transform="rotate(12 114 198)"/>
+  </svg>`;
+}
+
+// =====================================================================
+// SPØRGSMÅL
+// =====================================================================
+// Typer: choice, tf, type, listen, match, order.
+// Felter: q (spørgsmål), a (svar), opts, fact (vises bagefter), say (engelsk ord), vis, reveal, card.
+
+function colorQ(coat) {
+  const c = COATS[coat];
+  const others = pick(MAIN_COATS.filter(k => k !== coat), 3).map(k => COATS[k].name);
+  return { t: 'choice', q: 'Hvilken farve har hesten?', vis: { horse: { coat, marking: pick(['ingen', 'stjerne', 'blis'], 1)[0] } },
+    opts: [c.name, ...others], a: c.name, fact: c.fact, say: c.en };
+}
+function headQ(mark) {
+  const m = MARKS[mark];
+  const coat = pick(['fuks', 'brun', 'sort', 'isabel', 'blakket'], 1)[0];
+  const others = ['Stjerne', 'Blis', 'Snip', 'Sok'].filter(n => n !== m.name);
+  return { t: 'choice', q: 'Hvad hedder det hvide aftegn i ansigtet?', vis: { head: { coat, marking: mark } },
+    opts: [m.name, ...pick(others, 3)], a: m.name, fact: m.fact, say: m.en };
+}
+function legQ(kind) {
+  const l = LEGMARKS[kind];
+  return { t: 'choice', q: 'Hvad kalder man de hvide aftegn på benene?', vis: { horse: { coat: pick(['fuks', 'brun', 'sort'], 1)[0], legs: kind, marking: 'blis' } },
+    opts: ['Hvide sokker', 'Hvide strømper', 'Hvide støvler', 'Hvide handsker'], a: l.name, fact: l.fact, say: l.en };
+}
+function spotQ(key) {
+  const p = PARTS[key];
+  const others = pick(Object.keys(PARTS).filter(k => k !== key), 3).map(k => PARTS[k].name);
+  return { t: 'choice', q: `Hvad hedder den markerede del på ${horseName()}?`, vis: { spot: key }, opts: [p.name, ...others], a: p.name, fact: p.fact, say: p.en };
+}
+function breedQ(id, group) {
+  const b = BREEDS[id];
+  const others = pick(group.filter(k => k !== id), 3).map(k => BREEDS[k].name);
+  return { t: 'choice', q: b.clue, vis: { emoji: '❓🐴' }, opts: [b.name, ...others], a: b.name,
+    fact: b.facts[1], say: b.en, reveal: { horse: b.look }, card: id };
+}
+function countryQ(id, lands) {
+  const b = BREEDS[id];
+  const others = pick(lands.filter(l => l !== b.land), 3);
+  return { t: 'choice', q: `Hvor kommer racen ${b.name} fra?`, vis: { horse: b.look },
+    opts: [b.land, ...others], a: b.land, fact: b.facts[0], card: id };
+}
+function typeQ(da, answers, fact, vis) {
+  return { t: 'type', q: `Hvad hedder "${da}" på engelsk?`, a: answers, fact, say: answers[0], vis };
+}
+function listenQ(word, opts, fact) { return { t: 'listen', a: word, opts, fact, say: word }; }
+
+// ---------- Kapitel 1: Farver ----------
+const COLOR_EXTRA = [
+  { t: 'tf', q: 'En brun hest kan godt have lys man.', a: false, fact: 'En brun hest har ALTID sort man, hale og underben. Er manen lys, er hesten nok fuks eller isabel.' },
+  { t: 'tf', q: 'Skimler bliver ofte lysere, jo ældre de bliver.', a: true, fact: 'Skimler fødes mørke. Hvert år bliver pelsen lysere, og mange ender næsten hvide.' },
+  { t: 'choice', q: 'Hvad kalder man den mørke stribe langs ryggen på en blakket hest?', opts: ['Ålestribe', 'Zebrastribe', 'Rygbånd', 'Manestribe'], a: 'Ålestribe', fact: 'Ålestriben går fra manen helt ned i halen. Fjordheste har den altid.' },
+  { t: 'choice', q: 'En hest er næsten helt hvid. Hvad kalder man den oftest?', opts: ['Skimmel', 'Isabel', 'Fuks', 'Blakket'], a: 'Skimmel', fact: 'De fleste "hvide" heste er skimler, der er blevet lyse med alderen. På engelsk: grey.' },
+  { t: 'choice', q: 'Hvilken farve kan en fuks ALDRIG have på manen?', opts: ['Sort', 'Rødbrun', 'Lys', 'Gylden'], a: 'Sort', fact: 'En fuks har aldrig sort man. Har en rødbrun hest sort man, er den brun.' },
+  typeQ('brun', ['bay'], 'Pas på! En brun hest hedder bay på engelsk. Ordet brown bruges kun om helt mørkebrune heste.', { horse: { coat: 'brun' } }),
+  typeQ('skimmel', ['grey', 'gray'], 'Englænderne skriver grey, og amerikanerne skriver gray. Begge er rigtige.', { horse: { coat: 'skimmel' } }),
+  { t: 'choice', q: 'Hvilken farve er en hest, der er gylden med hvid man og hale?', opts: ['Isabel', 'Fuks', 'Blakket', 'Skimmel'], a: 'Isabel', fact: COATS.isabel.fact, say: 'palomino' }
+];
+function chColors() {
+  const qs = pick(MAIN_COATS, 6).map(colorQ);
+  qs.push(...pick(COLOR_EXTRA, 4));
+  qs.push({ t: 'match', q: 'Par de danske farver med de engelske', pairs: pick(MAIN_COATS, 4).map(k => [COATS[k].name, COATS[k].en]),
+    fact: 'Hestefarver hedder noget helt særligt på engelsk. Brun hedder fx bay.' });
+  const w = pick(['chestnut', 'bay', 'grey', 'palomino', 'dun'], 1)[0];
+  qs.push(listenQ(w, ['chestnut', 'bay', 'grey', 'palomino', 'dun', 'black'].filter(x => x !== w).slice(0, 3).concat(w),
+    `Du hørte "${w}". Det betyder ${MAIN_COATS.map(k => COATS[k]).find(c => c.en === w).name.toLowerCase()}.`));
+  return qs;
+}
+
+// ---------- Kapitel 2: Aftegn og hestefamilien ----------
+const FAMILY = [
+  { t: 'choice', q: 'Hvad kalder man en hun-hest?', opts: ['Hoppe', 'Hingst', 'Vallak', 'Plag'], a: 'Hoppe', fact: 'En voksen hun-hest hedder en hoppe. På engelsk: mare.', say: 'mare' },
+  { t: 'choice', q: 'Hvad kalder man en han-hest, der kan blive far til føl?', opts: ['Hingst', 'Hoppe', 'Vallak', 'Føl'], a: 'Hingst', fact: 'En hingst kan blive far. På engelsk: stallion.', say: 'stallion' },
+  { t: 'choice', q: 'Hvad kalder man en han-hest, der er kastreret?', opts: ['Vallak', 'Hingst', 'Hoppe', 'Pony'], a: 'Vallak', fact: 'Vallakker er ofte roligere end hingste. På engelsk: gelding.', say: 'gelding' },
+  { t: 'match', q: 'Par de danske ord med de engelske', pairs: [['Hingst', 'stallion'], ['Hoppe', 'mare'], ['Vallak', 'gelding'], ['Føl', 'foal']], fact: 'Nu kender du hele hestefamilien på engelsk!' },
+  typeQ('føl', ['foal'], 'Et føl hedder foal på engelsk. Udtales næsten som "foul".', { emoji: '🐴🍼' }),
+  listenQ('mare', ['mare', 'stallion', 'gelding', 'foal'], 'Du hørte "mare". Det betyder hoppe.'),
+  { t: 'tf', q: 'Under et hvidt aftegn er huden lyserød.', a: true, fact: 'Hvide aftegn har lyserød hud under. Resten af hesten har som regel mørk hud.' },
+  { t: 'choice', q: 'Hvorfor skriver man hestens aftegn ind i hestepasset?', opts: ['Så man kan genkende hesten', 'Så hesten bliver hurtigere', 'Fordi det er pænt', 'For at vælge det rigtige foder'], a: 'Så man kan genkende hesten', fact: 'Alle heste i EU skal have et pas. Farve og aftegn bruges til at genkende hesten.' },
+  { t: 'choice', q: 'Hvor gammelt er et føl cirka, når det bliver taget fra sin mor?', opts: ['Ca. et halvt år', 'Ca. 1 uge', 'Ca. 5 år', 'Ca. 1 dag'], a: 'Ca. et halvt år', fact: 'Føl drikker mælk hos mor i omkring et halvt år. Det kaldes at fravænne føllet.' }
+];
+function chMarks() {
+  const qs = ['stjerne', 'blis', 'snip'].map(headQ);
+  qs.push(legQ(pick(['sokker', 'strømper'], 1)[0]));
+  qs.push(typeQ('blis', ['blaze'], MARKS.blis.fact, { head: { coat: 'fuks', marking: 'blis' } }));
+  qs.push(...pick(FAMILY, 7));
+  return qs;
+}
+
+// ---------- Kapitel 3: Strigling ----------
+const GROOM = [
+  { t: 'choice', q: 'Hvilken børste bruger du FØRST for at løsne snavs og hår?', vis: { emoji: '🧼🐴' }, opts: ['Gummistriglen', 'Karden', 'Svampen', 'Mankekammen'], a: 'Gummistriglen', fact: 'Gummistriglen løsner snavs og døde hår. Bagefter børster du det væk med karden. På engelsk: curry comb.', say: 'curry comb' },
+  { t: 'choice', q: 'Hvordan bruger du gummistriglen?', opts: ['I små cirkler', 'Kun nedad', 'Hårdt på tværs', 'Kun på benene'], a: 'I små cirkler', fact: 'Små cirkler løsner snavset fra pelsen. Det er også rart for hesten, som massage.' },
+  { t: 'choice', q: 'Hvilken vej børster du med karden?', opts: ['I hårets retning', 'Mod hårene', 'I cirkler', 'Op og ned'], a: 'I hårets retning', fact: 'Med karden børster du i hårets retning, så pelsen bliver glat og blank. På engelsk: body brush.', say: 'body brush' },
+  { t: 'choice', q: 'Hvad bruger du til at rense hovene?', opts: ['Hovkradser', 'Karde', 'Svamp', 'Mankekam'], a: 'Hovkradser', fact: 'Med hovkradseren fjerner du jord og sten fra hovene. På engelsk: hoof pick.', say: 'hoof pick' },
+  { t: 'choice', q: 'Hvilken vej kradser du hoven ren?', opts: ['Fra hælen mod tåen', 'Fra tåen mod hælen', 'Fra side til side', 'Det er lige meget'], a: 'Fra hælen mod tåen', fact: 'Du kradser fra hælen mod tåen, væk fra dig selv. Så rammer du ikke strålen.' },
+  { t: 'choice', q: 'Hvilken blød del under hoven skal du være forsigtig med?', opts: ['Strålen', 'Hovvæggen', 'Koden', 'Kastanjen'], a: 'Strålen', fact: 'Strålen er den bløde trekant under hoven. Den virker som støddæmper. På engelsk: frog.', say: 'frog' },
+  { t: 'choice', q: 'Hvor må du IKKE bruge gummistriglen?', opts: ['På hovedet og underbenene', 'På halsen', 'På ryggen', 'På bagparten'], a: 'På hovedet og underbenene', fact: 'Hovedet og underbenene har knogler lige under huden. Her bruger du en blød børste.' },
+  { t: 'choice', q: 'Hvad bruger du svampen til?', vis: { emoji: '🧽' }, opts: ['Øjne, næsebor og mule', 'Hovene', 'Halen', 'Sadlen'], a: 'Øjne, næsebor og mule', fact: 'Med en fugtig svamp tørrer du forsigtigt øjne og næsebor rene. På engelsk: sponge.', say: 'sponge' },
+  { t: 'choice', q: 'Hvorfor rengør du karden på gummistriglen undervejs?', opts: ['Så du ikke børster snavset tilbage', 'Så den lugter godt', 'Så den bliver blødere', 'For at lave lyd'], a: 'Så du ikke børster snavset tilbage', fact: 'Efter et par strøg trækker du karden over striglen. Så bliver karden ren igen.' },
+  { t: 'choice', q: 'Hvilken knude bruger du, når du binder hesten?', opts: ['En sikkerhedsknude', 'En dobbeltknude', 'En sløjfe', 'En stramknude'], a: 'En sikkerhedsknude', fact: 'En sikkerhedsknude kan løsnes med ét hiv, hvis hesten bliver bange.' },
+  { t: 'tf', q: 'Heste klør hinanden ved manken, når de er venner.', a: true, fact: 'Venner står og nusser hinanden ved manken med tænderne. Det kaldes gensidig pleje.' },
+  { t: 'tf', q: 'Når du strigler, skal du også kigge efter sår og buler.', a: true, fact: 'Striglingen er det bedste tidspunkt at tjekke, om hesten har sår, buler eller flåter.' },
+  { t: 'order', q: 'Sæt striglingen i den rigtige rækkefølge', items: ['Bind hesten med en sikkerhedsknude', 'Strigl pelsen i små cirkler', 'Børst med karden i hårets retning', 'Tør øjne og mule med en svamp'], fact: 'Først løsner du snavset, så børster du det væk, og til sidst gør du ansigtet rent.' },
+  { t: 'match', q: 'Par børsterne med de engelske ord', pairs: [['Gummistrigle', 'curry comb'], ['Karde', 'body brush'], ['Hovkradser', 'hoof pick'], ['Svamp', 'sponge']], fact: 'Hele striglekassen hedder grooming kit på engelsk.' },
+  typeQ('svamp', ['sponge'], 'Svamp hedder sponge på engelsk.', { emoji: '🧽' }),
+  listenQ('hoof pick', ['hoof pick', 'curry comb', 'body brush', 'mane comb'], 'Du hørte "hoof pick". Det betyder hovkradser.')
+];
+function chGroom() {
+  const must = GROOM.filter(q => q.t === 'order' || q.t === 'match');
+  return [...must, ...pick(GROOM.filter(q => !must.includes(q)), 10)];
+}
+
+// ---------- Kapitel 4: Udstyr ----------
+const TACK = [
+  { t: 'match', q: 'Par udstyret med de engelske ord', pairs: [['Sadel', 'saddle'], ['Trense', 'bridle'], ['Tøjler', 'reins'], ['Stigbøjle', 'stirrup']], fact: 'Alt hestens udstyr hedder tack på engelsk.' },
+  { t: 'match', q: 'Par mere udstyr med de engelske ord', pairs: [['Grime', 'halter'], ['Træktov', 'lead rope'], ['Dækken', 'rug'], ['Gjord', 'girth']], fact: 'Et dækken kan også hedde blanket på engelsk.' },
+  { t: 'choice', q: 'Hvad holder sadlen fast på hesten?', opts: ['Gjorden', 'Tøjlerne', 'Stigbøjlerne', 'Grimen'], a: 'Gjorden', fact: 'Gjorden går under hestens bug, lige bag forbenene. På engelsk: girth.', say: 'girth' },
+  { t: 'choice', q: 'Hvad lægger man under sadlen?', opts: ['Et underlag', 'Et dækken', 'En grime', 'Et træktov'], a: 'Et underlag', fact: 'Underlaget beskytter ryggen og holder sadlen ren. På engelsk: saddle pad.', say: 'saddle pad' },
+  { t: 'choice', q: 'Hvilken del af trensen ligger i hestens mund?', opts: ['Bidslet', 'Pandebåndet', 'Næsebåndet', 'Nakkestykket'], a: 'Bidslet', fact: 'Bidslet ligger i et mellemrum i munden, hvor hesten ingen tænder har. På engelsk: bit.', say: 'bit' },
+  { t: 'choice', q: 'Hvad sætter du på hesten, når den skal trækkes eller bindes?', opts: ['En grime', 'En sadel', 'Et bidsel', 'En gjord'], a: 'En grime', fact: 'Grimen sidder om hovedet, og træktovet klikkes fast i den. På engelsk: halter.', say: 'halter' },
+  { t: 'choice', q: 'Hvad er et dækken?', opts: ['Et tæppe til hesten', 'En slags sadel', 'Et rum i stalden', 'En børste'], a: 'Et tæppe til hesten', fact: 'Et dækken holder hesten varm og tør. På engelsk: rug.', say: 'rug' },
+  { t: 'choice', q: 'Hvad hedder rummet, hvor sadler og trenser hænger?', opts: ['Sadelrummet', 'Foderrummet', 'Boksen', 'Folden'], a: 'Sadelrummet', fact: 'På engelsk hedder sadelrummet tack room.', say: 'tack room' },
+  { t: 'order', q: 'Sadl hesten op i den rigtige rækkefølge', items: ['Læg underlaget på ryggen', 'Læg sadlen ovenpå', 'Spænd gjorden let', 'Stram gjorden, før du sidder op'], fact: 'Mange heste puster maven op, når gjorden bliver spændt. Derfor strammer du den igen til sidst.' },
+  { t: 'tf', q: 'Du skal altid have ridehjelm på, når du rider.', a: true, fact: 'Ridehjelmen beskytter dit hoved, hvis du falder af. På engelsk: riding helmet.' },
+  typeQ('sadel', ['saddle'], 'Sadel hedder saddle på engelsk.', { emoji: '🏇' }),
+  typeQ('stigbøjle', ['stirrup'], 'Stigbøjle hedder stirrup på engelsk. Det er ét af de svære ord!', { emoji: '🥾' }),
+  listenQ('bridle', ['bridle', 'saddle', 'halter', 'girth'], 'Du hørte "bridle". Det betyder trense.')
+];
+function chTack() {
+  const must = [TACK[0], TACK.find(q => q.t === 'order')];
+  return [...must, ...pick(TACK.filter(q => !must.includes(q)), 10)];
+}
+
+// ---------- Kapitel 5 og 6: Racer ----------
+function chNordic() {
+  const qs = NORDIC.map(id => breedQ(id, NORDIC));
+  qs.push(...pick(['islandsk', 'fjord', 'shetland'], 2).map(id => countryQ(id, ['Island', 'Norge', 'Skotland', 'Danmark', 'Sverige', 'Finland'])));
+  qs.push({ t: 'match', q: 'Par racen med det, den er kendt for', pairs: pick(['islandsk', 'fjord', 'knabstrupper', 'jydsk', 'shetland', 'frederiksborger'], 4).map(id => [BREEDS[id].name, BREEDS[id].tag]), fact: 'Godt gået! Nu kender du de nordiske racer.' });
+  qs.push({ t: 'tf', q: 'En islandsk hest er en pony, fordi den er lille.', a: false, fact: BREEDS.islandsk.facts[2], card: 'islandsk' });
+  qs.push(typeQ('hesterace', ['breed', 'horse breed'], 'En race hedder breed på engelsk.', { emoji: '📋🐴' }));
+  return qs;
+}
+function chWorld() {
+  const qs = pick(WORLD, 7).map(id => breedQ(id, WORLD));
+  const lands = [...new Set(WORLD.map(id => BREEDS[id].land))];
+  qs.push(...pick(WORLD, 2).map(id => countryQ(id, lands)));
+  const used = new Set(); const pairs = [];
+  shuffle(WORLD).forEach(id => { const b = BREEDS[id]; if (pairs.length < 4 && !used.has(b.land)) { used.add(b.land); pairs.push([b.name, b.land]); } });
+  qs.push({ t: 'match', q: 'Par racen med landet, den kommer fra', pairs, fact: 'Heste findes over hele verden, og hvert land har sine egne racer.' });
+  qs.push({ t: 'tf', q: 'Lipizzanerføl er hvide, når de bliver født.', a: false, fact: BREEDS.lipizzaner.facts[1], card: 'lipizzaner' });
+  qs.push(typeQ('engelsk fuldblod', ['thoroughbred'], 'Engelsk fuldblod hedder thoroughbred på engelsk.', { emoji: '🏁' }));
+  return qs;
+}
+
+// ---------- Kapitel 7: Kroppen ----------
+const BODY_TF = [
+  { t: 'tf', q: 'Man måler hestens højde ved manken.', a: true, fact: 'Hestens højde måles fra jorden op til manken, ikke til hovedet.' },
+  { t: 'tf', q: 'Heste har de største øjne af alle dyr, der lever på land.', a: true, fact: 'Hestens øjne er de største af alle landdyr. Den kan se næsten hele vejen rundt.' },
+  { t: 'tf', q: 'En hest kan trække vejret gennem munden.', a: false, fact: 'Heste kan kun trække vejret gennem næsen. Derfor er næseborene så store.' },
+  { t: 'tf', q: 'Hestens knæ svarer til vores knæ.', a: false, fact: 'Hestens knæ på forbenet svarer til dit håndled. Hasen på bagbenet svarer til din ankel.' }
+];
+function chBody() {
+  const qs = pick(Object.keys(PARTS), 8).map(spotQ);
+  const t = pick([['hov', ['hoof']], ['man', ['mane']], ['hale', ['tail']], ['mule', ['muzzle']]], 1)[0];
+  qs.push(typeQ(t[0], t[1], PARTS[t[0] === 'hov' ? 'hov' : t[0]].fact, { spot: t[0] }));
+  qs.push({ t: 'match', q: 'Par kropsdelene med de engelske ord', pairs: pick(['man', 'hov', 'hale', 'pandelok', 'kode', 'manke', 'mule'], 4).map(k => [PARTS[k].name, PARTS[k].en]), fact: 'Flot! Nu kan du forklare en engelsk dyrlæge, hvor det gør ondt.' });
+  qs.push(...pick(BODY_TF, 2));
+  return qs;
+}
+
+// ---------- Kapitel 8: Gangarter og hestesprog ----------
+const GAITS = [
+  { t: 'order', q: 'Sæt gangarterne i rækkefølge fra langsomst til hurtigst', items: ['Skridt', 'Trav', 'Galop'], fact: 'I skridt går hesten ca. 6 km/t, i trav ca. 14 km/t, og i galop 25 km/t eller mere.' },
+  { t: 'choice', q: 'Hvor mange takter har trav?', opts: ['2', '1', '3', '4'], a: '2', fact: 'I trav flytter hesten benene diagonalt: venstre for og højre bag på samme tid. Det giver 2 takter.' },
+  { t: 'choice', q: 'Hvor mange takter har galop?', opts: ['3', '1', '2', '4'], a: '3', fact: 'Galop har 3 takter og et lille svæv, hvor alle fire ben er i luften.' },
+  { t: 'choice', q: 'Hvor mange takter har skridt?', opts: ['4', '1', '2', '3'], a: '4', fact: 'I skridt sætter hesten ét ben ned ad gangen. Det giver 4 takter.' },
+  { t: 'choice', q: 'Hvilken særlig gangart har islandske heste?', opts: ['Tölt', 'Piaffe', 'Galop', 'Skridt'], a: 'Tölt', fact: 'Tölt er en hurtig gangart med 4 takter. Den er så blød, at rytteren næsten ikke hopper.', card: 'islandsk' },
+  { t: 'match', q: 'Par gangarterne med de engelske ord', pairs: [['Skridt', 'walk'], ['Trav', 'trot'], ['Galop', 'canter'], ['Fuld galop', 'gallop']], fact: 'Pas på! Almindelig galop hedder canter. Gallop bruges om rigtig hurtig galop.' },
+  typeQ('trav', ['trot'], 'Trav hedder trot på engelsk.', { emoji: '🐎' }),
+  { t: 'choice', q: 'Hesten lægger ørerne fladt bagud. Hvad betyder det?', vis: { emoji: '😠🐴' }, opts: ['Den er vred eller vil have ro', 'Den er glad', 'Den er søvnig', 'Den er sulten'], a: 'Den er vred eller vil have ro', fact: 'Flade ører er en advarsel. Giv hesten plads.' },
+  { t: 'choice', q: 'Hestens ører peger frem mod noget. Hvad betyder det?', vis: { emoji: '👂🐴' }, opts: ['Den er nysgerrig og opmærksom', 'Den er vred', 'Den sover', 'Den har ondt'], a: 'Den er nysgerrig og opmærksom', fact: 'Hesten peger ørerne mod det, den er interesseret i.' },
+  { t: 'choice', q: 'Hesten slikker og tygger, mens du arbejder med den. Hvad betyder det tit?', opts: ['Den slapper af', 'Den er sulten', 'Den vil bide', 'Den er syg'], a: 'Den slapper af', fact: 'Når hesten slikker og tygger, er den tit afslappet og tænker over noget.' },
+  { t: 'choice', q: 'Hesten løfter overlæben og viser tænderne, efter den har lugtet til noget. Hvad gør den?', opts: ['Den lugter ekstra grundigt', 'Den griner', 'Den vil bide', 'Den har ondt i tænderne'], a: 'Den lugter ekstra grundigt', fact: 'Det hedder flehmen. Hesten bruger et ekstra lugteorgan inde i munden.' },
+  { t: 'choice', q: 'Hvordan går du hen til en hest?', opts: ['Fra siden mod skulderen, mens du taler', 'Stille bagfra', 'Løbende forfra', 'Med armene oppe'], a: 'Fra siden mod skulderen, mens du taler', fact: 'Hesten kan ikke se lige bag sig. Tal til den, så den ved, hvor du er.' },
+  { t: 'choice', q: 'Fra hvilken side leder man normalt en hest?', opts: ['Venstre side', 'Højre side', 'Bagfra', 'Forfra'], a: 'Venstre side', fact: 'Man leder og sidder op fra hestens venstre side. Det er en gammel tradition.' },
+  { t: 'choice', q: 'Hvordan giver du hesten en godbid?', vis: { emoji: '🥕✋' }, opts: ['På en flad hånd', 'Mellem fingrene', 'Med knyttet hånd', 'Kast den på jorden'], a: 'På en flad hånd', fact: 'På en flad hånd kan hesten ikke komme til at bide dig i fingrene.' },
+  { t: 'tf', q: 'Heste kan sove stående.', a: true, fact: 'Heste kan låse benene og døse stående. Men de skal ligge ned for at drømme.' },
+  { t: 'tf', q: 'En hest kan se lige bag sig uden at dreje hovedet.', a: false, fact: 'Hesten har en blind vinkel lige bag sig og lige foran mulen.' }
+];
+function chGaits() {
+  const must = GAITS.filter(q => q.t === 'order' || q.t === 'match');
+  return [...must, ...pick(GAITS.filter(q => !must.includes(q)), 10)];
+}
+
+// ---------- Kapitel 9: Foder og sundhed ----------
+const HEALTH = [
+  { t: 'choice', q: 'Hvad er det vigtigste foder for en hest?', vis: { emoji: '🌾' }, opts: ['Hø og græs', 'Gulerødder', 'Brød', 'Æbler'], a: 'Hø og græs', fact: 'Heste skal tygge hø eller græs det meste af dagen. Gulerødder og æbler er kun godbidder. På engelsk: hay.', say: 'hay' },
+  { t: 'choice', q: 'Hvor meget vand drikker en hest cirka om dagen?', vis: { emoji: '💧' }, opts: ['25-50 liter', '1-2 liter', '5 liter', '300 liter'], a: '25-50 liter', fact: 'En hest drikker 25-50 liter om dagen. Når det er varmt, drikker den endnu mere.' },
+  { t: 'tf', q: 'Heste kan kaste op.', a: false, fact: 'Heste kan ikke kaste op. Derfor er det farligt, hvis de spiser noget forkert.' },
+  { t: 'choice', q: 'Hvad er kolik?', opts: ['Ondt i maven', 'En hesterace', 'En børste', 'En gangart'], a: 'Ondt i maven', fact: 'Kolik er ondt i maven, og det kan være farligt. Ring til dyrlægen, hvis hesten ruller meget eller kigger på maven.' },
+  { t: 'choice', q: 'Hvad må hesten IKKE få?', opts: ['Græs fra plæneklipperen', 'Hø', 'En gulerod', 'Frisk vand'], a: 'Græs fra plæneklipperen', fact: 'Afklippet græs gærer i maven og kan give kolik.' },
+  { t: 'choice', q: 'Hvor tit skal beslagsmeden se til hovene?', opts: ['Hver 6.-8. uge', 'Hver dag', 'Én gang om året', 'Aldrig'], a: 'Hver 6.-8. uge', fact: 'Hoven vokser hele tiden, ligesom dine negle. Beslagsmeden hedder farrier på engelsk.', say: 'farrier' },
+  { t: 'choice', q: 'Hvad er en hests normale temperatur?', opts: ['Ca. 37,5-38 grader', 'Ca. 35 grader', 'Ca. 40 grader', 'Ca. 42 grader'], a: 'Ca. 37,5-38 grader', fact: 'En hest har cirka samme temperatur som et menneske. Over 38,5 grader er feber.' },
+  { t: 'tf', q: 'Hestens tænder bliver ved med at skubbe frem hele livet.', a: true, fact: 'Tænderne slides, når hesten tygger, og skubber hele tiden frem. Derfor skal de tjekkes af en dyrlæge.' },
+  { t: 'choice', q: 'Hvor længe går en hoppe drægtig med sit føl?', opts: ['Ca. 11 måneder', 'Ca. 3 måneder', 'Ca. 2 år', 'Ca. 6 uger'], a: 'Ca. 11 måneder', fact: 'En hoppe er drægtig i cirka 11 måneder, lidt længere end et menneske.' },
+  { t: 'choice', q: 'Hvornår kan et nyfødt føl stå op?', opts: ['Inden for ca. 1 time', 'Efter 1 uge', 'Efter 1 måned', 'Efter 1 dag'], a: 'Inden for ca. 1 time', fact: 'Føl skal hurtigt kunne følge med flokken. De står op inden for den første time.' },
+  { t: 'choice', q: 'Hvor mange timer sover en hest cirka i døgnet?', opts: ['Ca. 3 timer', 'Ca. 8 timer', 'Ca. 12 timer', 'Ca. 20 timer'], a: 'Ca. 3 timer', fact: 'Heste sover kun ca. 3 timer i døgnet, delt op i små lure.' },
+  { t: 'tf', q: 'Væddeløbsheste har officielt fødselsdag den 1. januar.', a: true, fact: 'Uanset hvornår de er født, bliver de et år ældre den 1. januar. Det gør det nemt at holde løb for heste i samme alder.' },
+  typeQ('dyrlæge', ['vet', 'veterinarian'], 'Dyrlæge hedder vet eller veterinarian på engelsk.', { emoji: '🩺' }),
+  typeQ('hø', ['hay'], 'Hø hedder hay på engelsk.', { emoji: '🌾' }),
+  listenQ('farrier', ['farrier', 'feather', 'father', 'fetlock'], 'Du hørte "farrier". Det betyder beslagsmed.')
+];
+function chHealth() { return pick(HEALTH, 12); }
+
+// ---------- Kapitel 10: Hesteeksperten ----------
+const EXPERT = [
+  typeQ('hovkradser', ['hoof pick'], 'Hovkradser hedder hoof pick på engelsk.', { emoji: '🪝' }),
+  typeQ('beslagsmed', ['farrier'], 'Beslagsmed hedder farrier på engelsk.', { emoji: '🔨' }),
+  typeQ('manke', ['withers'], PARTS.manke.fact, { spot: 'manke' }),
+  typeQ('grime', ['halter'], 'Grime hedder halter på engelsk.', { emoji: '🪢' }),
+  typeQ('gjord', ['girth'], 'Gjord hedder girth på engelsk.', { emoji: '🏇' }),
+  { t: 'choice', q: 'Hvad kalder man de lange hår på underbenene hos fx frieser og shire?', opts: ['Behæng', 'Pandelok', 'Man', 'Kastanjer'], a: 'Behæng', fact: 'Behæng hedder feathers på engelsk.', say: 'feathers' },
+  { t: 'choice', q: 'Hvad hedder et hoppeføl på engelsk?', opts: ['filly', 'colt', 'mare', 'pony'], a: 'filly', fact: 'Et ungt hoppeføl hedder filly, og et ungt hingsteføl hedder colt.', say: 'filly' },
+  { t: 'choice', q: 'Hvor høj må en pony højst være i Danmark?', opts: ['148 cm', '120 cm', '135 cm', '160 cm'], a: '148 cm', fact: 'En pony er højst 148 cm ved manken. Er den højere, kaldes den en hest.' },
+  { t: 'choice', q: 'I England måler man heste i en særlig enhed. Hvad hedder den?', opts: ['hands', 'feet', 'paws', 'legs'], a: 'hands', fact: '1 hand er ca. 10 cm. En hest på 16 hands er ca. 1,63 m høj.', say: 'hands' }
+];
+function chExpert() {
+  const fromAll = [chColors, chMarks, chGroom, chTack, chNordic, chWorld, chBody, chGaits, chHealth]
+    .flatMap(f => pick(f().filter(q => q.t !== 'match' && q.t !== 'order'), 1));
+  return [...fromAll, ...pick(EXPERT, 6)];
+}
+
+const CHAPTERS = [
+  { id: 1, name: 'Hestens farver', icon: '🎨', lvl: 1, build: chColors, desc: 'Fuks, brun, skimmel og alle de andre' },
+  { id: 2, name: 'Aftegn og hestefamilien', icon: '⭐', lvl: 1, build: chMarks, desc: 'Stjerne, blis, hingst og hoppe' },
+  { id: 3, name: 'Strigling', icon: '🧽', lvl: 1, build: chGroom, desc: 'Børster, hovkradser og den rigtige rækkefølge' },
+  { id: 4, name: 'Sadel og trense', icon: '🏇', lvl: 2, build: chTack, desc: 'Udstyret og hvad det hedder på engelsk' },
+  { id: 5, name: 'Nordiske racer', icon: '🇩🇰', lvl: 2, build: chNordic, desc: 'Frederiksborger, fjordhest, islænder og flere' },
+  { id: 6, name: 'Racer fra hele verden', icon: '🌍', lvl: 2, build: chWorld, desc: 'Fra den lille falabella til den kæmpe shire' },
+  { id: 7, name: 'Hestens krop', icon: '🦴', lvl: 2, build: chBody, desc: 'Find manken, koden og hasen' },
+  { id: 8, name: 'Gangarter og hestesprog', icon: '💬', lvl: 3, build: chGaits, desc: 'Tölt, takter og hvad ørerne siger' },
+  { id: 9, name: 'Foder og sundhed', icon: '🥕', lvl: 3, build: chHealth, desc: 'Hø, vand, dyrlæge og beslagsmed' },
+  { id: 10, name: 'Hesteeksperten', icon: '🏆', lvl: 3, build: chExpert, desc: 'Den svære blandede finale' }
+];
+const LVL = {
+  1: { name: 'Begynder', bg: '#D7ECCB', dark: '#28521A' },
+  2: { name: 'Øvet', bg: '#F8E0A8', dark: '#6A4207' },
+  3: { name: 'Ekspert', bg: '#F5C2AE', dark: '#5E220E' }
+};
+const HEARTS = 4;
+
+// =====================================================================
+// GEMT FREMSKRIDT
+// =====================================================================
+const KEY = 'alt-om-heste-v1';
+let P = { horse: null, xp: 0, days: 0, lastPlayed: null, stars: {}, cards: [], mistakes: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = { ...P, ...s }; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+function touchDay() {
+  const today = new Date().toDateString();
+  if (P.lastPlayed === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  P.days = P.lastPlayed === yesterday ? P.days + 1 : 1;
+  P.lastPlayed = today;
+  save();
+}
+function unlocked(ch) { return ch.id === 1 || (P.stars[ch.id - 1] || 0) >= 1; }
+function qKey(q) { return q.t + '|' + q.q + '|' + JSON.stringify(q.a || q.pairs || q.items); }
+
+// =====================================================================
+// TALE (engelsk udtale)
+// =====================================================================
+const canSpeak = 'speechSynthesis' in window;
+if (canSpeak) { speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); speechSynthesis.getVoices(); }
+function speak(word) {
+  if (!canSpeak || !word) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = 'en-GB'; u.rate = 0.85;
+  const v = speechSynthesis.getVoices();
+  const en = v.find(x => x.lang && x.lang.startsWith('en-GB')) || v.find(x => x.lang && x.lang.startsWith('en'));
+  if (en) u.voice = en;
+  speechSynthesis.speak(u);
+}
+
+// =====================================================================
+// FORSIDE
+// =====================================================================
+const app = document.getElementById('app');
+
+function renderHome() {
+  if (!P.horse) return renderCreate(true);
+  const totalStars = Object.values(P.stars).reduce((a, b) => a + b, 0);
+  const allBreeds = Object.keys(BREEDS).length;
+  app.innerHTML = `
+    <div class="card" style="margin-bottom:12px;">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <div style="width:46%; flex:none;">${horseSVG(P.horse)}</div>
+        <div style="flex:1; min-width:0;">
+          <div class="label">Alt om heste</div>
+          <h1 style="overflow-wrap:anywhere;">${esc(P.horse.name)}</h1>
+          <p style="color:var(--muted); font-size:13px; margin-top:2px;">${esc(COATS[P.horse.coat].name)}${P.horse.marking && P.horse.marking !== 'ingen' ? ' med ' + esc(MARKS[P.horse.marking].name.toLowerCase()) : ''}</p>
+          <button class="btn-small" id="edit-horse" style="margin-top:8px;">✏️ Ret min hest</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:12px;">
+        <div class="stat" style="background:var(--gold-soft);"><div class="k" style="color:#8A5A0B;">XP</div><div class="v" style="color:#5E3C06;">${P.xp}</div></div>
+        <div class="stat" style="background:var(--red-soft);"><div class="k" style="color:#9A2E2E;">Dage</div><div class="v" style="color:#5A1A1A;">🔥${P.days}</div></div>
+        <div class="stat" style="background:var(--green-soft);"><div class="k" style="color:#3B6A2A;">Stjerner</div><div class="v" style="color:#23421A;">${totalStars}/30</div></div>
+        <div class="stat" style="background:var(--blue-soft);"><div class="k" style="color:#2A5A85;">Kort</div><div class="v" style="color:#163A5A;">${P.cards.length}/${allBreeds}</div></div>
+      </div>
+      <div class="grid2" style="margin-top:10px;">
+        <button id="go-cards">🃏 Hestekort</button>
+        <button id="go-practice" ${P.mistakes.length ? '' : 'disabled style="opacity:.5"'}>🔁 Øv fejl (${P.mistakes.length})</button>
+      </div>
+    </div>
+    <div id="chapters" class="grid1"></div>
+    <div style="text-align:center; margin-top:18px;">
+      <button class="btn-small" id="reset" style="opacity:.5;">Nulstil alt</button>
+    </div>`;
+  const list = document.getElementById('chapters');
+  CHAPTERS.forEach(ch => {
+    const open = unlocked(ch);
+    const st = P.stars[ch.id] || 0;
+    const L = LVL[ch.lvl];
+    const b = el(`<button class="chapter" ${open ? '' : 'disabled'} style="background:${open ? L.bg : '#DDD8CE'}; border-color:${open ? L.dark + '55' : '#C9C2B4'}; box-shadow:0 3px 0 ${open ? L.dark + '66' : 'transparent'}; opacity:${open ? 1 : .6};">
+      <div style="font-size:30px; width:40px; text-align:center;">${open ? ch.icon : '🔒'}</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:11px; font-weight:700; color:${L.dark}; opacity:.8;">KAPITEL ${ch.id} · ${L.name.toUpperCase()}</div>
+        <div style="font-size:16px; font-weight:650; color:${L.dark};">${ch.name}</div>
+        <div style="font-size:12.5px; color:${L.dark}; opacity:.85;">${open ? ch.desc : 'Klar kapitel ' + (ch.id - 1) + ' for at låse op'}</div>
+      </div>
+      <div style="font-size:15px; white-space:nowrap;">${st ? '⭐'.repeat(st) + '<span style="opacity:.3">' + '⭐'.repeat(3 - st) + '</span>' : ''}</div>
+    </button>`);
+    if (open) b.onclick = () => startLesson(ch);
+    list.appendChild(b);
+  });
+  document.getElementById('edit-horse').onclick = () => renderCreate(false);
+  document.getElementById('go-cards').onclick = renderCards;
+  const pr = document.getElementById('go-practice');
+  if (P.mistakes.length) pr.onclick = startPractice;
+  document.getElementById('reset').onclick = () => {
+    if (confirm('Vil du slette alt: din hest, stjerner, kort og XP?')) {
+      P = { horse: null, xp: 0, days: 0, lastPlayed: null, stars: {}, cards: [], mistakes: [] };
+      save(); renderHome();
+    }
+  };
+}
+
+// =====================================================================
+// LAV DIN HEST
+// =====================================================================
+function renderCreate(first) {
+  const draft = { ...(P.horse || { name: '', coat: 'fuks', marking: 'stjerne', legs: 'ingen' }) };
+  app.innerHTML = `
+    <div class="card">
+      <div class="label">${first ? 'Velkommen i stalden' : 'Min hest'}</div>
+      <h2 style="margin:2px 0 4px;">${first ? 'Lav din egen hest' : 'Ret din hest'}</h2>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:10px;">${first ? 'Din hest følger med dig gennem hele spillet.' : 'Vælg en ny farve eller et nyt navn.'}</p>
+      <div id="preview"></div>
+      <div style="margin-top:12px;">
+        <div class="label" style="margin-bottom:6px;">Navn</div>
+        <input type="text" id="hname" maxlength="18" placeholder="Fx Luna" value="${esc(draft.name)}" autocomplete="off">
+      </div>
+      <div class="label" style="margin:14px 0 6px;">Farve</div>
+      <div class="grid2" id="coats"></div>
+      <div class="label" style="margin:14px 0 6px;">Aftegn i ansigtet</div>
+      <div class="grid2" id="marks"></div>
+      <div class="label" style="margin:14px 0 6px;">Aftegn på benene</div>
+      <div class="grid2" id="legs" style="grid-template-columns:1fr 1fr 1fr;"></div>
+      <button class="btn-main" id="save-horse" style="margin-top:16px;">${first ? 'Start spillet 🐴' : 'Gem'}</button>
+      ${first ? '' : '<button id="cancel" style="width:100%; margin-top:8px;">Tilbage</button>'}
+    </div>`;
+  function paint() {
+    document.getElementById('preview').innerHTML = horseSVG(draft);
+    const coats = document.getElementById('coats'); coats.innerHTML = '';
+    MAIN_COATS.forEach(k => {
+      const b = el(`<button class="swatch opt ${draft.coat === k ? 'sel' : ''}"><i style="background:${COATS[k].body}"></i>${COATS[k].name}</button>`);
+      b.onclick = () => { draft.coat = k; paint(); };
+      coats.appendChild(b);
+    });
+    const marks = document.getElementById('marks'); marks.innerHTML = '';
+    Object.keys(MARKS).forEach(k => {
+      const b = el(`<button class="swatch opt ${draft.marking === k ? 'sel' : ''}">${MARKS[k].name}</button>`);
+      b.onclick = () => { draft.marking = k; paint(); };
+      marks.appendChild(b);
+    });
+    const legs = document.getElementById('legs'); legs.innerHTML = '';
+    Object.keys(LEGMARKS).forEach(k => {
+      const b = el(`<button class="swatch opt ${draft.legs === k ? 'sel' : ''}" style="justify-content:center;">${LEGMARKS[k].name.replace('Hvide ', '')}</button>`);
+      b.onclick = () => { draft.legs = k; paint(); };
+      legs.appendChild(b);
+    });
+  }
+  paint();
+  const input = document.getElementById('hname');
+  input.oninput = () => { draft.name = input.value; };
+  document.getElementById('save-horse').onclick = () => {
+    draft.name = input.value.trim();
+    if (!draft.name) { input.focus(); input.placeholder = 'Skriv et navn først'; return; }
+    P.horse = draft; save(); renderHome();
+  };
+  const cancel = document.getElementById('cancel');
+  if (cancel) cancel.onclick = renderHome;
+}
+
+// =====================================================================
+// HESTEKORT
+// =====================================================================
+function renderCards() {
+  app.innerHTML = `
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+      <button class="btn-small" id="back" style="font-size:18px;">←</button>
+      <div><h2>Hestekort</h2><p style="color:var(--muted); font-size:13px;">${P.cards.length} af ${Object.keys(BREEDS).length} samlet. Svar rigtigt om en race for at få kortet.</p></div>
+    </div>
+    <div class="grid2" id="cards"></div>`;
+  document.getElementById('back').onclick = renderHome;
+  const box = document.getElementById('cards');
+  [...NORDIC, ...WORLD].forEach(id => {
+    const b = BREEDS[id];
+    const have = P.cards.includes(id);
+    const c = el(`<button class="bcard" ${have ? '' : 'disabled'} style="${have ? '' : 'opacity:.55;'}">
+      ${have ? horseSVG(b.look) : '<div style="aspect-ratio:300/220; border-radius:12px; background:#E6DFD2; display:flex; align-items:center; justify-content:center; font-size:44px;">❓</div>'}
+      <div style="font-weight:650; font-size:14px; margin-top:6px;">${have ? b.name : '???'}</div>
+      <div style="font-size:12px; color:var(--muted);">${have ? b.land : (NORDIC.includes(id) ? 'Find den i kapitel 5' : 'Find den i kapitel 6')}</div>
+    </button>`);
+    if (have) c.onclick = () => showCard(id);
+    box.appendChild(c);
+  });
+}
+function showCard(id) {
+  const b = BREEDS[id];
+  const m = el(`<div class="modal-back"><div class="card modal">
+    ${horseSVG(b.look)}
+    <h2 style="margin-top:10px;">${b.name}</h2>
+    <p style="color:var(--muted); font-size:14px;">Kommer fra: <b>${b.land}</b></p>
+    <p style="font-size:14px; margin-top:4px;">På engelsk: <b>${b.en}</b> <button class="btn-small" id="say">🔊</button></p>
+    <ul style="padding-left:18px; font-size:14.5px; margin:10px 0;">${b.facts.map(f => `<li style="margin-bottom:4px;">${f}</li>`).join('')}</ul>
+    <button class="btn-main" id="close">Luk</button>
+  </div></div>`);
+  document.body.appendChild(m);
+  m.querySelector('#say').onclick = () => speak(b.en);
+  m.querySelector('#close').onclick = () => m.remove();
+  m.onclick = e => { if (e.target === m) m.remove(); };
+}
+
+// =====================================================================
+// LEKTION
+// =====================================================================
+let S = null; // aktiv lektion
+
+function startLesson(ch) {
+  touchDay();
+  S = { ch, qs: shuffle(ch.build()), i: 0, xp: 0, hearts: HEARTS, streak: 0, right: 0, answered: 0, wrong: [], newCards: [], practice: false, lvl: ch.lvl };
+  renderShell(); showQ();
+}
+function startPractice() {
+  touchDay();
+  const qs = pick(P.mistakes, Math.min(12, P.mistakes.length));
+  S = { ch: { id: 0, name: 'Øv dine fejl', icon: '🔁' }, qs, i: 0, xp: 0, hearts: Infinity, streak: 0, right: 0, answered: 0, wrong: [], newCards: [], practice: true, lvl: 2 };
+  renderShell(); showQ();
+}
+
+function renderShell() {
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  app.innerHTML = `
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+      <button class="btn-small" id="quit" style="font-size:17px;">✕</button>
+      <div style="flex:1; height:12px; background:#E6DDCC; border-radius:6px; overflow:hidden;">
+        <div id="bar" style="height:100%; width:0; background:var(--green); transition:width .4s;"></div>
+      </div>
+      <div class="pill" id="hearts"></div>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+      <div class="pill">⭐ <span id="xp">0</span></div>
+      <div class="pill">🔥 <span id="streak">0</span></div>
+      <div class="pill"><span id="num">1</span>/${S.qs.length}</div>
+      <div class="pill" style="background:var(--blue-soft); color:#163A5A;">${S.ch.icon} ${S.ch.name}</div>
+    </div>
+    <div id="q" class="card" style="min-height:260px;"></div>
+    <div id="fb" style="margin-top:10px; display:none;"></div>
+    <div id="act" style="margin-top:10px;"></div>`;
+  document.getElementById('quit').onclick = () => { if (S.answered === 0 || confirm('Vil du stoppe lektionen?')) renderHome(); };
+}
+function topBar() {
+  document.getElementById('bar').style.width = (S.i / S.qs.length * 100) + '%';
+  document.getElementById('hearts').textContent = S.practice ? '❤️ ∞' : '❤️'.repeat(S.hearts) + '🤍'.repeat(HEARTS - S.hearts);
+  document.getElementById('xp').textContent = S.xp;
+  document.getElementById('streak').textContent = S.streak;
+  document.getElementById('num').textContent = Math.min(S.i + 1, S.qs.length);
+}
+
+function visHTML(vis) {
+  if (!vis) return '';
+  if (vis.horse) return `<div style="max-width:340px; margin:0 auto 12px;">${horseSVG(vis.horse)}</div>`;
+  if (vis.head) return `<div style="max-width:190px; margin:0 auto 12px;">${headSVG(vis.head)}</div>`;
+  if (vis.spot) return `<div style="max-width:360px; margin:0 auto 12px;">${horseSVG(P.horse, { spot: vis.spot })}</div>`;
+  if (vis.emoji) return `<div style="font-size:46px; text-align:center; margin-bottom:8px;">${vis.emoji}</div>`;
+  return '';
+}
+
+const TITLES = { choice: 'Vælg det rigtige svar', tf: 'Rigtigt eller forkert?', type: 'Skriv på engelsk', listen: 'Lyt og vælg', match: 'Find parrene', order: 'Sæt i rækkefølge' };
+
+function showQ() {
+  S.done = false;
+  const q = S.qs[S.i];
+  document.getElementById('fb').style.display = 'none';
+  document.getElementById('act').innerHTML = '';
+  topBar();
+  const box = document.getElementById('q');
+  box.innerHTML = `<div class="label" style="margin-bottom:8px;">${TITLES[q.t]}</div>`;
+  ({ choice: qChoice, tf: qTF, type: qType, listen: qListen, match: qMatch, order: qOrder })[q.t](q, box);
+}
+
+function optionGrid(box, options, onPick) {
+  const long = options.some(o => String(o).length > 20);
+  const g = el(`<div class="${long ? 'grid1' : 'grid2'}"></div>`);
+  options.forEach(o => {
+    const b = el(`<button class="opt" style="padding:14px 10px;">${esc(o)}</button>`);
+    b.dataset.v = o;
+    b.onclick = () => onPick(o, b, g);
+    g.appendChild(b);
+  });
+  box.appendChild(g);
+  return g;
+}
+function markOptions(g, chosen, right) {
+  g.querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.v === String(right)) b.classList.add('good');
+    else if (b.dataset.v === String(chosen)) b.classList.add('bad');
+  });
+}
+
+function qChoice(q, box) {
+  box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `<div style="font-size:18px; font-weight:600; margin-bottom:14px;">${esc(q.q)}</div>`);
+  optionGrid(box, shuffle(q.opts), (o, b, g) => {
+    if (S.done) return;
+    markOptions(g, o, q.a);
+    result(o === q.a, q, q.a);
+  });
+}
+function qTF(q, box) {
+  box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `<div style="font-size:19px; font-weight:600; margin:10px 0 18px;">"${esc(q.q)}"</div>`);
+  const right = q.a ? 'Rigtigt' : 'Forkert';
+  optionGrid(box, ['Rigtigt', 'Forkert'], (o, b, g) => {
+    if (S.done) return;
+    markOptions(g, o, right);
+    result(o === right, q, right);
+  });
+}
+function qListen(q, box) {
+  if (!canSpeak) {
+    box.insertAdjacentHTML('beforeend', `<div style="font-size:18px; font-weight:600; margin-bottom:14px;">Hvilket ord er det her: <b>${esc(q.a)}</b>?</div>`);
+  } else {
+    const play = el(`<div style="text-align:center; margin:14px 0 18px;"><button style="background:var(--blue); color:#fff; border:none; font-size:22px; padding:20px 26px; box-shadow:0 3px 0 #1E4A70;">🔊 Tryk for at høre</button><div style="font-size:12px; color:var(--muted); margin-top:6px;">Du kan trykke flere gange</div></div>`);
+    play.querySelector('button').onclick = () => speak(q.a);
+    box.appendChild(play);
+    setTimeout(() => speak(q.a), 350);
+  }
+  optionGrid(box, shuffle(q.opts), (o, b, g) => {
+    if (S.done) return;
+    markOptions(g, o, q.a);
+    result(o === q.a, q, q.a);
+  });
+}
+function qType(q, box) {
+  const ans = q.a[0];
+  let hint = '';
+  if (S.lvl === 1) hint = `💡 ${ans.replace(/ /g, '').length} bogstaver, starter med "${ans[0]}"`;
+  else if (S.lvl === 2) hint = `💡 ${ans.split(' ').map(w => w.length).join(' + ')} bogstaver`;
+  box.insertAdjacentHTML('beforeend', visHTML(q.vis) + `
+    <div style="font-size:18px; font-weight:600; margin-bottom:12px;">${esc(q.q)}</div>
+    <input type="text" id="tin" placeholder="Skriv her ..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    ${hint ? `<div style="margin-top:8px; font-size:13px; color:var(--muted);">${esc(hint)}</div>` : ''}`);
+  const input = document.getElementById('tin');
+  setTimeout(() => input.focus(), 100);
+  const act = document.getElementById('act');
+  act.innerHTML = `<button class="btn-main" id="check">Tjek svar</button>`;
+  const check = () => {
+    if (S.done) return;
+    if (!input.value.trim()) { input.focus(); return; }
+    const ok = q.a.some(a => norm(a) === norm(input.value));
+    input.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+    input.style.background = ok ? 'var(--green-soft)' : 'var(--red-soft)';
+    input.disabled = true;
+    result(ok, q, ans);
+  };
+  document.getElementById('check').onclick = check;
+  input.onkeydown = e => { if (e.key === 'Enter') check(); };
+}
+function qMatch(q, box) {
+  box.insertAdjacentHTML('beforeend', `<div style="font-size:17px; font-weight:600; margin-bottom:12px;">${esc(q.q)}</div>`);
+  const L = shuffle(q.pairs.map((p, i) => ({ t: p[0], i }))), R = shuffle(q.pairs.map((p, i) => ({ t: p[1], i })));
+  let selL = null, selR = null, matched = new Set(), misses = 0;
+  const grid = el(`<div class="grid2"><div class="grid1" id="mL"></div><div class="grid1" id="mR"></div></div>`);
+  box.appendChild(grid);
+  function draw() {
+    ['mL', 'mR'].forEach(side => {
+      const col = grid.querySelector('#' + side); col.innerHTML = '';
+      (side === 'mL' ? L : R).forEach(item => {
+        const sel = side === 'mL' ? selL : selR;
+        const b = el(`<button class="opt ${matched.has(item.i) ? 'good done' : ''} ${sel && sel.i === item.i ? 'sel' : ''}" style="padding:12px 8px; font-size:14px;">${esc(item.t)}</button>`);
+        if (matched.has(item.i)) b.disabled = true;
+        b.onclick = () => {
+          if (S.done) return;
+          if (side === 'mL') selL = item; else { selR = item; speak(item.t); }
+          if (selL && selR) {
+            if (selL.i === selR.i) { matched.add(selL.i); selL = selR = null; draw(); if (matched.size === q.pairs.length) setTimeout(() => result(misses < 2, q, null, misses), 300); }
+            else {
+              misses++;
+              draw();
+              grid.querySelectorAll('.sel').forEach(x => x.classList.add('bad'));
+              selL = selR = null;
+              setTimeout(draw, 650);
+            }
+          } else draw();
+        };
+        col.appendChild(b);
+      });
+    });
+  }
+  draw();
+  box.insertAdjacentHTML('beforeend', `<div style="font-size:12.5px; color:var(--muted); margin-top:10px;">Du må lave 1 fejl. Laver du 2, mister du et hjerte.</div>`);
+}
+function qOrder(q, box) {
+  box.insertAdjacentHTML('beforeend', `<div style="font-size:17px; font-weight:600; margin-bottom:10px;">${esc(q.q)}</div>
+    <div id="placed" class="grid1" style="min-height:52px; border:2px dashed var(--line); border-radius:12px; padding:8px; margin-bottom:12px;"></div>
+    <div id="pool" class="grid1"></div>`);
+  const items = shuffle(q.items.map((t, i) => ({ t, i })));
+  const placed = [];
+  const act = document.getElementById('act');
+  act.innerHTML = `<button class="btn-main" id="check" disabled>Tjek rækkefølgen</button>`;
+  function draw() {
+    const pl = document.getElementById('placed'), po = document.getElementById('pool');
+    pl.innerHTML = placed.length ? '' : '<div style="color:var(--muted); font-size:13px; padding:8px;">Tryk på trinene i den rigtige rækkefølge</div>';
+    placed.forEach((it, n) => {
+      const b = el(`<button class="opt sel" style="text-align:left;"><b>${n + 1}.</b> ${esc(it.t)}</button>`);
+      b.onclick = () => { if (S.done) return; placed.splice(n, 1); draw(); };
+      pl.appendChild(b);
+    });
+    po.innerHTML = '';
+    items.filter(it => !placed.includes(it)).forEach(it => {
+      const b = el(`<button class="opt" style="text-align:left;">${esc(it.t)}</button>`);
+      b.onclick = () => { if (S.done) return; placed.push(it); draw(); };
+      po.appendChild(b);
+    });
+    document.getElementById('check').disabled = placed.length !== items.length;
+  }
+  draw();
+  document.getElementById('check').onclick = () => {
+    if (S.done) return;
+    const ok = placed.every((it, n) => it.i === n);
+    document.querySelectorAll('#placed button').forEach((b, n) => { b.classList.remove('sel'); b.classList.add(placed[n].i === n ? 'good' : 'bad'); b.disabled = true; });
+    result(ok, q, ok ? null : q.items.map((t, n) => (n + 1) + '. ' + t).join('<br>'));
+  };
+}
+
+const PRAISE = ['Sådan!', 'Flot klaret!', 'Du er skarp!', 'Helt rigtigt!', 'Super!', 'Godt husket!'];
+function praise() {
+  const n = horseName();
+  return pick([...PRAISE, `${n} vrinsker af glæde!`, `${n} er stolt af dig!`, `${n} giver dig et mule-kys!`], 1)[0];
+}
+
+function result(ok, q, rightText, misses) {
+  // Matchopgaven melder resultat med forsinkelse; spilleren kan være gået videre imens.
+  if (!S || S.done || S.qs[S.i] !== q || !document.getElementById('fb')) return;
+  S.done = true;
+  S.answered++;
+  const fb = document.getElementById('fb');
+  let extra = '';
+  if (ok) {
+    S.right++; S.streak++;
+    const pts = 10 + Math.min(S.streak, 5) * 2;
+    S.xp += pts;
+    if (S.practice) P.mistakes = P.mistakes.filter(m => qKey(m) !== qKey(q));
+    if (q.card && !P.cards.includes(q.card)) { P.cards.push(q.card); S.newCards.push(q.card); extra = `<div class="pop" style="margin-top:8px; background:var(--blue-soft); border-radius:10px; padding:8px 10px; font-weight:600;">🃏 Nyt hestekort: ${esc(BREEDS[q.card].name)}!</div>`; }
+    save();
+    fb.innerHTML = `<div class="card pop" style="background:var(--green-soft); border-color:#A9CF95;">
+      <div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:17px; color:#23421A;">✅ ${esc(praise())}</b><span style="font-weight:650; color:#3B6A2A;">+${pts} XP</span></div>
+      ${misses ? `<div style="font-size:13px; color:#3B6A2A; margin-top:2px;">Du lavede ${misses} fejl undervejs, men det tæller ikke.</div>` : ''}
+      ${extra}${factHTML(q)}</div>`;
+  } else {
+    S.streak = 0;
+    if (!S.practice) S.hearts = Math.max(0, S.hearts - 1);
+    if (!P.mistakes.some(m => qKey(m) === qKey(q))) { P.mistakes.push(q); if (P.mistakes.length > 40) P.mistakes.shift(); }
+    S.wrong.push(q);
+    save();
+    fb.innerHTML = `<div class="card pop" style="background:var(--red-soft); border-color:#E5B1AC;">
+      <b style="font-size:17px; color:#5A1A1A;">${q.t === 'match' ? '🤔 Lidt for mange fejl' : '🤔 Ikke helt'}</b>
+      ${rightText ? `<div style="font-size:14px; margin-top:4px; color:#5A1A1A;">Det rigtige svar er: <b>${q.t === 'order' ? rightText : esc(rightText)}</b></div>` : ''}
+      ${factHTML(q)}</div>`;
+  }
+  fb.style.display = 'block';
+  topBar();
+  if (q.say && (q.t === 'type' || ok)) speak(q.say);
+  const last = S.i + 1 >= S.qs.length;
+  const out = !S.practice && S.hearts === 0;
+  const act = document.getElementById('act');
+  act.innerHTML = `<button class="btn-main ${ok ? '' : 'red'}" id="next">${out ? 'Se resultat' : last ? 'Afslut' : 'Fortsæt →'}</button>`;
+  document.getElementById('next').onclick = () => { if (out) return endLesson(true); S.i++; if (S.i >= S.qs.length) endLesson(false); else showQ(); };
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function factHTML(q) {
+  let h = '';
+  if (q.reveal && q.reveal.horse) h += `<div style="max-width:220px; margin:10px auto 0;">${horseSVG(q.reveal.horse)}</div>`;
+  if (q.fact) h += `<div class="fact">💡 <b>Vidste du?</b> ${esc(q.fact)}</div>`;
+  if (q.say && canSpeak) h += `<button class="btn-small" style="margin-top:8px;" onclick="speak(${esc(JSON.stringify(q.say))})">🔊 Hør "${esc(q.say)}"</button>`;
+  return h;
+}
+
+function endLesson(failed) {
+  const acc = S.answered ? Math.round(S.right / S.answered * 100) : 0;
+  let stars = 0, unlockedNext = null;
+  if (!failed && !S.practice) {
+    stars = 1;
+    if (acc >= 75) stars = 2;
+    if (acc >= 90 && S.hearts >= HEARTS - 1) stars = 3;
+    const before = P.stars[S.ch.id] || 0;
+    if (before === 0 && S.ch.id < CHAPTERS.length) unlockedNext = CHAPTERS[S.ch.id];
+    if (stars > before) P.stars[S.ch.id] = stars;
+  }
+  if (!failed) P.xp += S.xp;
+  save();
+  const n = esc(horseName());
+  let emoji, title, msg;
+  if (S.practice) { emoji = '🔁'; title = 'Godt øvet!'; msg = `Du fik ${S.right} af ${S.answered} rigtige. Dem du svarede rigtigt på, er fjernet fra listen.`; }
+  else if (failed) { emoji = '🐴'; title = `${n} skal lige hvile`; msg = `Hjerterne er brugt, men du har lært ${S.wrong.length} nye ting. Prøv igen, så går det bedre!`; }
+  else if (stars === 3) { emoji = '🏆'; title = 'Perfekt!'; msg = `Du og ${n} er et stjernehold!`; }
+  else if (stars === 2) { emoji = '🎖️'; title = 'Super flot!'; msg = 'Du klarede det rigtig godt.'; }
+  else { emoji = '🥕'; title = 'Klaret!'; msg = 'Kapitlet er klaret. Tag det igen for at få flere stjerner.'; }
+
+  app.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="max-width:260px; margin:0 auto 6px;">${horseSVG(P.horse)}</div>
+      <div style="font-size:40px;">${emoji}</div>
+      <h2 style="margin:4px 0 6px;">${title}</h2>
+      <p style="color:var(--muted); font-size:14.5px; margin-bottom:12px;">${msg}</p>
+      ${stars ? `<div style="font-size:34px; margin-bottom:10px;">${'⭐'.repeat(stars)}<span style="opacity:.25">${'⭐'.repeat(3 - stars)}</span></div>` : ''}
+      ${unlockedNext ? `<div class="pop" style="background:var(--gold-soft); border:2px solid #E8B85A; border-radius:12px; padding:10px; margin-bottom:12px;"><b>🔓 Nyt kapitel låst op!</b><br>${unlockedNext.icon} ${unlockedNext.name}</div>` : ''}
+      ${S.newCards.length ? `<div style="background:var(--blue-soft); border-radius:12px; padding:10px; margin-bottom:12px;"><b>🃏 Nye hestekort:</b> ${S.newCards.map(id => esc(BREEDS[id].name)).join(', ')}</div>` : ''}
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px;">
+        <div class="stat" style="background:var(--gold-soft);"><div class="k">XP</div><div class="v">${failed ? 0 : S.xp}</div></div>
+        <div class="stat" style="background:var(--green-soft);"><div class="k">Rigtige</div><div class="v">${acc}%</div></div>
+        <div class="stat" style="background:var(--red-soft);"><div class="k">Hjerter</div><div class="v">${S.practice ? '∞' : S.hearts + '/' + HEARTS}</div></div>
+      </div>
+      ${S.wrong.length ? `<div style="text-align:left; margin-bottom:14px;"><div class="label" style="margin-bottom:6px;">Det kan du øve mere på</div>${S.wrong.map(w => `<div class="fact" style="margin-top:6px;"><b>${esc(w.q || TITLES[w.t])}</b><br>${esc(w.fact || '')}</div>`).join('')}</div>` : ''}
+      <div class="grid2">
+        <button class="btn-main" id="again">${S.practice ? 'Øv igen' : 'Prøv igen'} 🔄</button>
+        <button id="home" style="font-size:16px;">Til stalden</button>
+      </div>
+    </div>`;
+  const ch = S.ch, practice = S.practice;
+  document.getElementById('again').onclick = () => practice ? (P.mistakes.length ? startPractice() : renderHome()) : startLesson(ch);
+  document.getElementById('home').onclick = renderHome;
+  if (stars === 3) confetti();
+}
+function confetti() {
+  const icons = ['⭐', '🐴', '🥕', '🎖️', '✨'];
+  for (let i = 0; i < 26; i++) {
+    const s = el(`<div class="confetti">${icons[i % icons.length]}</div>`);
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDuration = (2 + Math.random() * 2) + 's';
+    s.style.animationDelay = Math.random() * 0.8 + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 5000);
+  }
+}
+
+// =====================================================================
+// SELVTEST: åbn siden med #selvtest for at tjekke alle spørgsmål.
+// =====================================================================
+function selfTest() {
+  const errs = [];
+  for (let round = 0; round < 40; round++) {
+    CHAPTERS.forEach(ch => {
+      const qs = ch.build();
+      if (qs.length < 12) errs.push(`${ch.name}: kun ${qs.length} spørgsmål`);
+      qs.forEach(q => {
+        if (!TITLES[q.t]) errs.push(`${ch.name}: ukendt type ${q.t}`);
+        if ((q.t === 'choice' || q.t === 'listen') && (!q.opts.includes(q.a) || new Set(q.opts).size !== q.opts.length || q.opts.length < 3)) errs.push(`${ch.name}: ${q.q || q.a} -> ${JSON.stringify(q.opts)} / ${q.a}`);
+        if (q.t === 'match' && (q.pairs.length < 3 || new Set(q.pairs.map(p => p[1])).size !== q.pairs.length)) errs.push(`${ch.name}: match ${q.q}`);
+        if (q.t === 'type' && !Array.isArray(q.a)) errs.push(`${ch.name}: type ${q.q}`);
+        if (q.card && !BREEDS[q.card]) errs.push(`${ch.name}: kort ${q.card}`);
+      });
+    });
+  }
+  const uniq = [...new Set(errs)];
+  document.title = uniq.length ? 'SELVTEST FEJL ' + uniq.length : 'SELVTEST OK';
+  app.innerHTML = `<div class="card"><h2>${document.title}</h2><pre style="white-space:pre-wrap; font-size:12px;">${esc(uniq.join('\n'))}</pre></div>`;
+}
+
+if (location.hash === '#selvtest') selfTest(); else renderHome();
+</script>
+</body>
+</html>
